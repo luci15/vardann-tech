@@ -8,6 +8,10 @@ export const company = {
   established: 2019,
   website: "www.vardanntech.com",
   websiteUrl: "https://www.vardanntech.com",
+  /** The company-profile PDF every "Brochure" / "Download Brochure" control
+   *  points at. To publish a newer version, replace the file at this path in
+   *  /public - nothing else needs to change. */
+  brochureHref: "/vardann-tech-brochure.pdf",
   /** Used by the per-product enquiry links on the Products page. */
   email: "info@vardanntech.com",
   social: "@vardanntech",
@@ -244,6 +248,10 @@ export type Product = {
   name: string;
   description: string;
   spec: string;
+  /** Delivery wording the client asked for on specific products. Shown in
+   *  the product detail modal only - the carousel card clamps `spec` to two
+   *  lines, which would cut this off mid-sentence. */
+  deliveryNote?: string;
   icon: IconKey;
   image: string;
 };
@@ -299,32 +307,19 @@ export const destinationCountries: CountryData[] = [
 
 export const allPresenceCountries: CountryData[] = [originCountry, ...destinationCountries];
 
-export type Owner = {
-  name: string;
-  role: string;
-  bio: string;
-  /** Optional headshot in /public. Falls back to an initials avatar. */
-  image?: string;
+/** Approved "About VARDANN" copy (Website Corrections, About Us Replacement).
+ *  Replaces the former Leadership / Know the Owners section. */
+export const aboutVardann = {
+  label: "About VARDANN",
+  headline: { lead: "Engineering Expertise.", accent: "Defined by Precision." },
+  paragraphs: [
+    "Founded in 2019 as ADVANCED NDT SERVICES LLP and later rebranded as VARDANN TECH AND ENGG LLP, we have evolved from an industrial inspection service provider into an integrated engineering solutions company.",
+    "We specialize in Advanced and Conventional Non-Destructive Testing, Third-Party Inspection, Metallography, Material Analysis, Precision Manufacturing and engineered NDT products. From inspection services and technical training to calibration tubes, probes, test blocks and customized reference standards, every solution is developed with a strong commitment to technical accuracy, safety, traceability and customer requirements.",
+    "Headquartered in Mumbai, India, VARDANN TECH serves clients across India, the Middle East, Africa and the Asia-Pacific region, delivering dependable engineering support for critical industrial applications.",
+  ],
+  purpose:
+    "Our purpose is clear: to engineer with precision, operate with integrity and power industrial confidence globally.",
 };
-
-// ⚠️ PLACEHOLDER DATA — REPLACE BEFORE LAUNCH.
-// Deliberately written as obvious placeholders rather than realistic
-// invented names: this is a real company's public About page, and fake
-// leadership names would misrepresent it if they ever went live. Swap in
-// the real designated partners (name, role, one-line bio, optional
-// headshot path) and this comment can go.
-export const owners: Owner[] = [
-  {
-    name: "Partner Name One",
-    role: "Designated Partner",
-    bio: "Placeholder bio — a short line on this partner's background, discipline and years in NDT engineering.",
-  },
-  {
-    name: "Partner Name Two",
-    role: "Designated Partner",
-    bio: "Placeholder bio — a short line on this partner's background, discipline and years in NDT engineering.",
-  },
-];
 
 export const bestsellerProducts: Product[] = [
   {
@@ -336,7 +331,8 @@ export const bestsellerProducts: Product[] = [
     name: "Calibration Tubes",
     description:
       "Precision-machined tubular reference standards with machined defects for probe and procedure qualification across ECT, RFT, NFT, IRIS, ECA and MFL. Mock-up exchangers and tube bundles are built to order for training and technique validation.",
-    spec: "30+ materials · milled, turned or EDM machined · custom orders typically ship in 3–6 days",
+    spec: "30+ materials · milled, turned or EDM machined",
+    deliveryNote: "Delivery schedules are confirmed based on specifications, quantity and material availability.",
     icon: "calibrationTube",
     image: "/products/calibration-tubes.png",
   },
@@ -530,7 +526,8 @@ export const bestsellerProducts: Product[] = [
     name: "Angle Beam Probes",
     description:
       "Precision-machined tubular inspection probes with gold-plated connectors, built for consistent, repeatable readings.",
-    spec: "Manufactured per ASME standards — custom orders ship in 3–6 days",
+    spec: "Manufactured according to applicable technical specifications and customer requirements.",
+    deliveryNote: "Delivery schedules are confirmed based on design, quantity and material availability.",
     icon: "probe",
     image: "/products/angle-beam-probes.png",
   },
@@ -705,7 +702,8 @@ export const bestsellerProducts: Product[] = [
     name: "Weld Scanner",
     description:
       "Vardann-built wheel scanner for phased array and TOFD weld inspection, with tool-free height adjustment.",
-    spec: "Manufactured per ASME standards — custom orders ship in 3–6 days",
+    spec: "Manufactured according to applicable technical specifications and customer requirements.",
+    deliveryNote: "Delivery schedules are confirmed based on design, quantity and material availability.",
     icon: "manufacturing",
     image: "/products/weld-scanner.png",
   },
@@ -910,7 +908,7 @@ export const serviceMeta: ServiceMeta[] = [
     headline: "Build the expertise.",
     subtitle: "NDT Level I, II & III Training",
     intro:
-      "Professional training and in-house certification in NDT Level I, II and III, aligned with applicable ASNT recommended practices — theory combined with hands-on practical sessions across PAUT, TOFD, ECT, RFT, IRIS, UT, MPT and LPT methods.",
+      "Professional NDT Level I, II and III training aligned with applicable ASNT recommended practices, combining theoretical instruction with hands-on practical sessions across PAUT, TOFD, ECT, RFT, IRIS, UT, MPT and LPT methods.",
     cardDescriptor: "ASNT-aligned NDT Level I, II & III training",
     heroVisualLabel: "ASNT-aligned NDT training session",
     heroImage: "/services/group-training.jpg",
@@ -1267,7 +1265,7 @@ export const trainingGroups: ServiceMethodGroup[] = [
           "Practical learning",
           "Certification readiness",
           "Flexible schedules",
-          "Industry-recognized credential",
+          "Industry-relevant training",
         ],
         icon: "training",
       },
@@ -1332,7 +1330,7 @@ export const manufacturingContent = {
       specs: [
         "30+ materials",
         "Manufactured in accordance with applicable ASME, ASTM, ISO or customer-specified requirements",
-        "3–6 day custom shipping",
+        "Delivery schedules confirmed per order",
       ],
       icon: "calibrationTube",
       image: "/services/product-calibration-tubes-probes.jpg",

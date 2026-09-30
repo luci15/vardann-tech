@@ -71,7 +71,7 @@ export default function BestsellersCarousel() {
                 <p className="mt-2.5 line-clamp-3 min-h-[4.9rem] text-base leading-relaxed text-body">
                   {p.description}
                 </p>
-                <p className="mt-3 line-clamp-2 min-h-[2.2rem] text-[0.78rem] leading-snug tracking-normal text-steel italic">
+                <p className="mt-3 line-clamp-3 min-h-[3.3rem] text-[0.78rem] leading-snug tracking-normal text-steel italic">
                   {p.spec}
                 </p>
 

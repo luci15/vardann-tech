@@ -404,9 +404,7 @@ Spam protection is three layers: an off-screen honeypot named `website`, a
 per-IP throttle. The honeypot and fill-time checks return **200** so a bot
 learns nothing — that's intentional, not a bug.
 
-Still open: the Privacy Policy. The consent sentence is on the form but
-unlinked, because the policy text has to come from the client — do not draft
-legal text for them.
+Privacy Policy: was open here; now done (see "Website Corrections" below).
 
 ## Product image sources (2026-09-11)
 
@@ -481,3 +479,41 @@ problem.
 Branch `font/russo-one` exists only to show the client the old display face
 side by side with production. It reverts the font swap and nothing else.
 **Do not merge it** — delete it once the face is settled.
+
+
+## Website Corrections.docx (2026-09-30)
+
+A second client document: 15 numbered fixes plus an "Approved About Us
+Replacement". Done, with these outcomes worth remembering:
+
+- **Leadership / "Know the Owners" is gone** — section, `OwnersSection.tsx`,
+  and the `owners` / `Owner` placeholder data all deleted. Replaced by
+  `AboutVardann.tsx` fed from `aboutVardann` in `content.ts` (approved copy,
+  verbatim). The older "Who We Are" band above still says overlapping things
+  (2019, formerly ADVANCED NDT, regions served); left in place, flagged.
+- **Brochure is now a plain link** (`company.brochureHref`, opens in a new
+  tab). The old lead-capture modal + 2-minute auto-popup were deleted — the
+  modal validated name/email/phone and then **discarded them** (nothing was
+  ever sent), and scripted `a.click()` downloads are what mobile browsers
+  block. To ship a newer PDF, replace `/public/vardann-tech-brochure.pdf`.
+- **The brochure PDF itself still contains the claims the client had us
+  remove from the site**: NABL/NPL (pp. 2, 7), "3-6" days (p. 2), "as per
+  ASNT" (p. 10). Linking it publishes them. Needs a corrected PDF from the
+  client — we can't edit it.
+- **Privacy Policy + Terms & Conditions** exist at `/privacy-policy` and
+  `/terms-and-conditions`, copy in `src/lib/legal.ts`. **Drafted by us, not
+  supplied by the client or a lawyer**, written to match what the site
+  really does (contact form -> email, hosting provider, no analytics, no
+  cookies). If an analytics tool, CRM or newsletter is ever added, the
+  policy must change with it. Governing law/jurisdiction (India, Mumbai
+  courts) is our assumption from the HQ address.
+- **Delivery claims**: the "3-6 days" line is gone everywhere (angle beam
+  probes, weld scanner, calibration tubes, products subtitle, manufacturing
+  page), not just the three places the doc named — same unverified claim.
+  The long text lives in `Product.deliveryNote` (modal only); the carousel
+  clamps `spec` and would otherwise cut the sentence mid-way. Carousel
+  spec clamp is now 3 lines / `min-h-[3.3rem]` on every card.
+- **Contact form email delivery is NOT live.** Production has zero
+  environment variables, so `/api/contact` returns 503 and the form shows
+  the mailto fallback. Needs `RESEND_API_KEY` + `CONTACT_FROM_EMAIL` on a
+  Resend-verified domain. Never been tested end to end.

@@ -45,7 +45,7 @@ export default function ConventionalNdtPage() {
       <CinematicCta
         eyebrow="Conventional NDT"
         headline="Let's engineer what comes next."
-        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirement."
+        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirements."
         visualLabel="Technician performing ultrasonic testing"
         icon={meta.icon}
         image={meta.ctaImage}

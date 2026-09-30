@@ -65,7 +65,6 @@ the filename never decided the mapping.
   address, phone numbers, emails and the form requirements (labels, required
   fields, `type=email`, working recipient, validation messages, spam protection,
   privacy consent) are all still outstanding.
-- Owner names on the About page remain flagged placeholders in `content.ts`.
 - The fal.ai key pasted into chat earlier still needs rotating.
 
 
@@ -169,3 +168,41 @@ deployments, so it cannot be shared with the client as-is. Production is
 unprotected. Fix is a dashboard toggle: Project Settings -> Deployment
 Protection -> Vercel Authentication -> disable for Preview. No redeploy
 needed.
+
+## 2026-09-30 - Website Corrections.docx (15 items + About replacement)
+
+**Result:** `npm run build` clean, 16 routes including `/privacy-policy` and
+`/terms-and-conditions`. Every corrected string verified against the served
+HTML; About, legal pages and carousel checked visually.
+
+| # | Change |
+|---|--------|
+| 1 | Leadership section + placeholder owners removed; approved "About VARDANN" section added in its place |
+| 2 | Training intro -> "Professional NDT Level I, II and III training aligned with applicable ASNT recommended practices..." (page + meta description) |
+| 3 | "Industry-recognized credential" -> "Industry-relevant training" |
+| 4 | "...manufacturing requirements." on all six service CTAs |
+| 5 | Homepage products intro -> approved ASME/ASTM/ISO wording |
+| 6, 7 | Angle Beam Probes, Weld Scanner -> "Manufactured according to applicable technical specifications..." |
+| 8 | Calibration tubes -> delivery wording, 3-6-day claim dropped (not operationally guaranteed) |
+| 9, 10 | Footer website + separate Instagram / YouTube links, new tab, `rel=noopener` |
+| 11 | `/privacy-policy`, `/terms-and-conditions`, linked in footer |
+| 12 | Consent line replaced; "Privacy Policy" is a link |
+| 13 | Enquiry placeholder -> "...requirements" |
+| 14 | Brochure = direct link to the PDF, new tab |
+| 15 | **Not complete** - see below |
+
+**Beyond the doc's literal scope:** removed the same "3-6 days" claim from the
+products subtitle and the manufacturing page tube spec; raised the carousel
+spec clamp from 2 to 3 lines (all 43 cards still equal height, none clipped
+at 1440 or 375 wide); removed the brochure popup/timer entirely.
+
+**Blockers / open:**
+1. **#15 email delivery cannot be confirmed.** No env vars on production; the
+   route returns 503 until `RESEND_API_KEY` is set and a sending domain is
+   verified. Not tested end to end.
+2. **#14 devices.** Verified the PDF serves as `application/pdf` (200) under
+   desktop, Android and iPhone user-agents. Not tested on physical devices.
+3. **The brochure PDF contains NABL/NPL, "3-6" days and "as per ASNT"** -
+   needs a corrected file from the client.
+4. **Legal copy is our draft** - needs the client's (ideally a lawyer's)
+   sign-off before launch.

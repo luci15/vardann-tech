@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { contactDetails } from "@/lib/content";
 
@@ -14,9 +15,6 @@ type FormState = {
 type FieldErrors = Partial<Record<keyof FormState | "consent", string>>;
 
 const EMPTY: FormState = { name: "", email: "", company: "", message: "" };
-
-const CONSENT_TEXT =
-  "By submitting this form, you agree that VARDANN TECH AND ENGG LLP may contact you regarding your enquiry.";
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -226,7 +224,7 @@ export default function ContactForm() {
           className={`${fieldClass} min-h-[140px] resize-none ${
             errors.message ? errorFieldClass : ""
           }`}
-          placeholder="Tell us about your inspection, testing or manufacturing requirement"
+          placeholder="Tell us about your inspection, testing or manufacturing requirements"
           value={form.message}
           onChange={update("message")}
         />
@@ -270,7 +268,19 @@ export default function ContactForm() {
             }}
             className="mt-0.5 h-4 w-4 shrink-0 rounded border-vblue/30 accent-vblue"
           />
-          <span className="text-[0.8rem] leading-relaxed text-body">{CONSENT_TEXT}</span>
+          <span className="text-[0.8rem] leading-relaxed text-body">
+            I consent to VARDANN TECH AND ENGG LLP processing the information submitted
+            through this form and contacting me regarding my enquiry, in accordance with
+            its{" "}
+            <Link
+              href="/privacy-policy"
+              target="_blank"
+              className="font-semibold text-vblue underline underline-offset-2 hover:text-vblue-hover"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </span>
         </label>
         {errors.consent && (
           <p id="contact-consent-error" className="mt-1.5 text-xs text-red-600">

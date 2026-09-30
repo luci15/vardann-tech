@@ -165,6 +165,11 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                 <p className="mt-3 text-[0.78rem] leading-snug tracking-normal text-steel italic">
                   {active.spec}
                 </p>
+                {active.deliveryNote && (
+                  <p className="mt-2 text-[0.78rem] leading-snug tracking-normal text-steel italic">
+                    {active.deliveryNote}
+                  </p>
+                )}
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
                   {/* Per-product enquiry, per the correction list — the
                       subject line carries the product name so an enquiry
@@ -181,8 +186,9 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                     Enquire About This Product
                   </a>
                   <a
-                    href="/vardann-tech-brochure.pdf"
-                    download
+                    href={company.brochureHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex w-fit items-center gap-2 rounded-full border border-vblue bg-white px-5 py-2.5 text-eyebrow text-[0.65rem] text-vblue transition-colors hover:bg-lightblue"
                   >
                     <Download className="h-4 w-4" />

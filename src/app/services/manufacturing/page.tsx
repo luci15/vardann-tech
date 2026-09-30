@@ -45,7 +45,7 @@ export default function ManufacturingPage() {
       <CinematicCta
         eyebrow="Manufacturing"
         headline="Let's engineer what comes next."
-        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirement."
+        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirements."
         visualLabel="CNC turning of a calibration tube blank"
         icon={meta.icon}
         image={meta.ctaImage}

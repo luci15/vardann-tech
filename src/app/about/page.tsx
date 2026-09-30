@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { company } from "@/lib/content";
 import AboutHero from "@/components/about/AboutHero";
 import StatsGrid from "@/components/about/StatsGrid";
-import OwnersSection from "@/components/about/OwnersSection";
+import AboutVardann from "@/components/about/AboutVardann";
 import SerpentineTimeline from "@/components/sections/SerpentineTimeline";
 import WhyVardann from "@/components/sections/WhyVardann";
 import CtaSection from "@/components/sections/CtaSection";
@@ -60,10 +60,11 @@ export default function AboutPage() {
         </section>
 
         {/* Story next: how the company got from 2019 to today, then the
-            people behind it, then the values/industries band. */}
+            approved About VARDANN statement, then the values/industries
+            band. */}
         <SerpentineTimeline />
 
-        <OwnersSection />
+        <AboutVardann />
 
         <WhyVardann />
       </div>

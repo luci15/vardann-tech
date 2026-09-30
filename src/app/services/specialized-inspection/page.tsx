@@ -45,7 +45,7 @@ export default function SpecializedInspectionPage() {
       <CinematicCta
         eyebrow="Specialized & Third-Party Inspection"
         headline="Independent eyes on your supply chain."
-        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirement."
+        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirements."
         visualLabel="Third-party witness inspection at a vendor works"
         icon={meta.icon}
         image={meta.ctaImage}
