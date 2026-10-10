@@ -46,7 +46,7 @@ export default function MetallographyMaterialAnalysisPage() {
         eyebrow="Metallography and Material Analysis"
         headline="Know exactly what you're working with."
         supporting="Talk to our engineering team about your inspection, testing or manufacturing requirements."
-        visualLabel="On-site material chemistry verification"
+        visualLabel="Laboratory examination of a metallurgical specimen"
         icon={meta.icon}
         image={meta.ctaImage}
       />

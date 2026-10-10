@@ -261,6 +261,7 @@ export default function ContactForm() {
             aria-required="true"
             aria-invalid={Boolean(errors.consent)}
             aria-describedby={errors.consent ? "contact-consent-error" : undefined}
+            aria-label="I consent to VARDANN TECH AND ENGG LLP processing the information submitted through this form and contacting me regarding my enquiry, in accordance with its Privacy Policy."
             checked={consent}
             onChange={(e) => {
               setConsent(e.target.checked);

@@ -206,3 +206,24 @@ at 1440 or 375 wide); removed the brochure popup/timer entirely.
    needs a corrected file from the client.
 4. **Legal copy is our draft** - needs the client's (ideally a lawyer's)
    sign-off before launch.
+
+## 2026-10-10 — Final Website Corrections (06.101.2026.docx)
+
+**Result:** `npm run build` clean. 17 static routes, zero TypeScript errors.
+
+| Section | Change |
+|---|--------|
+| **Home (H01)** | Metallography description updated to include localized surface preparation. |
+| **Home (H02–H07)** | Carousel updated for AOD & COD Wedges, Angle Beam Probes, TR Probe, MPI Field Indicator, Magnetic Pie Field Indicator, COD Contoured Ultrasonic Wedge, and Welded Flawed Specimen Set. |
+| **Home (H08) & Products** | Blanket "Compatible with all major NDT instruments" replaced with qualified connector/model check. Irrelevant instrument claim removed from cleaning bulb. |
+| **About (A01)** | Stat card updated from "ASME / Compliant Products" to "CUSTOM / Engineered Products". |
+| **Services Overview (SO04)** | Benefit 03 updated to "Delivery Schedules Confirmed per Order". |
+| **Advanced NDT (AN02–AN05)** | Hero badge -> "Inspection to Applicable Project Requirements"; hero visual label updated; tube intro qualified; TOFD advantage -> "Coverage to Qualified Procedure". |
+| **Conventional NDT (CN01–CN05)** | Visual labels updated; intro updated per approved catalogue text; Hardness Testing & PWHT descriptions refined. |
+| **Specialized Inspection (SI03–SI05)** | In-Situ Metallography, OES, and PWHT aligned with approved text. |
+| **Metallography (MA02–MA04)** | Intro, ISM card, and visual label updated to acknowledge localized surface preparation. |
+| **Training (TC01, TC03)** | Hero badge -> "NDT Level I, II & III Training"; ticker -> "NDT LEVEL I · II · III TRAINING". |
+| **Manufacturing (MF02–MF04)** | Hero badge -> "Manufactured to Applicable Project Specifications"; Calibration Blocks description & visual labels updated. |
+| **Products (P04–P35)** | Descriptions, categories, and naming audited across all 6 catalogue sheets. |
+| **Contact (C01)** | Added explicit accessible label and resolved spacing for consent checkbox and Privacy Policy link. |
+

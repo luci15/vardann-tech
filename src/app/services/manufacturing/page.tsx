@@ -26,7 +26,7 @@ export default function ManufacturingPage() {
         icon={meta.icon}
         image={meta.heroImage}
         codes={meta.eyebrow.split(" · ")}
-        badge="ASME · ASTM · ISO Compliant"
+        badge="Manufactured to Applicable Project Specifications"
       />
 
       <section className="section-divider bg-white/70 py-12 sm:py-16">
@@ -46,7 +46,7 @@ export default function ManufacturingPage() {
         eyebrow="Manufacturing"
         headline="Let's engineer what comes next."
         supporting="Talk to our engineering team about your inspection, testing or manufacturing requirements."
-        visualLabel="CNC turning of a calibration tube blank"
+        visualLabel="Illustration of precision machining of a metal component"
         icon={meta.icon}
         image={meta.ctaImage}
       />

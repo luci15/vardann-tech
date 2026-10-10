@@ -25,7 +25,7 @@ export default function AdvancedNdtPage() {
         icon={meta.icon}
         image={meta.heroImage}
         codes={meta.eyebrow.split(" · ")}
-        badge="ASME Standards Compliant"
+        badge="Inspection to Applicable Project Requirements"
       />
 
       <section className="section-divider bg-white/70 py-12 sm:py-16">

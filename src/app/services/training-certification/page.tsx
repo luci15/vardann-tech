@@ -25,7 +25,7 @@ export default function TrainingCertificationPage() {
         icon={meta.icon}
         image={meta.heroImage}
         codes={meta.eyebrow.split(" · ")}
-        badge="ASNT Level I, II & III"
+        badge="NDT Level I, II & III Training"
       />
 
       {/* A touch warmer than the inspection pages — this discipline is

@@ -216,7 +216,7 @@ export const capabilities: Capability[] = [
     title: "Metallography and Material Analysis",
     subtitle: "PMI / OES / In-Situ Metallography / Microstructure",
     description:
-      "Chemical analysis, material verification and metallurgical evaluation, performed on site without damaging the component.",
+      "Chemical analysis, material verification and metallurgical evaluation, with localized surface preparation where required.",
     icon: "metallography",
   },
   {
@@ -365,7 +365,7 @@ export const bestsellerProducts: Product[] = [
     category: "Accessories",
     name: "AOD & COD Wedges",
     description:
-      "Angle-on-demand and crack-opening-displacement wedges for angle beam and weld inspection setups.",
+      "Contoured ultrasonic wedges matched to pipe outside diameter, probe configuration and scanning orientation.",
     spec: "Supplied as matched sets or individually",
     icon: "wedge",
     image: "/products/aod-cod-wedges.png",
@@ -455,7 +455,7 @@ export const bestsellerProducts: Product[] = [
     category: "Conventional NDT",
     name: "MPI Field Indicator",
     description:
-      "Pie-type field indicators for confirming magnetic field direction and strength at the inspection surface.",
+      "Pie-type indicators used to check magnetic-field direction during magnetic particle inspection.",
     spec: "Supplied in three sizes",
     icon: "magneticParticle",
     image: "/products/mpi-field-indicator.jpg",
@@ -515,7 +515,7 @@ export const bestsellerProducts: Product[] = [
     category: "Welded Specimens",
     name: "Welded Flawed Specimen Set",
     description:
-      "Calibration tube and welded step-wedge plates with carry handles, for PAUT/TOFD/UT procedure qualification and training.",
+      "Welded plate and pipe specimens containing specified intentional discontinuities for NDT training, personnel qualification and procedure validation.",
     spec: "Custom mock-up exchangers and tube bundles on request",
     icon: "weldedSpecimen",
     image: "/products/welded-specimen-set.png",
@@ -525,7 +525,7 @@ export const bestsellerProducts: Product[] = [
     category: "Probe Accessories",
     name: "Angle Beam Probes",
     description:
-      "Precision-machined tubular inspection probes with gold-plated connectors, built for consistent, repeatable readings.",
+      "Angle-beam ultrasonic probes for weld and component inspection, supplied to the required frequency, element size, refracted angle and connector configuration.",
     spec: "Manufactured according to applicable technical specifications and customer requirements.",
     deliveryNote: "Delivery schedules are confirmed based on design, quantity and material availability.",
     icon: "probe",
@@ -546,7 +546,7 @@ export const bestsellerProducts: Product[] = [
     category: "Calibration Standards",
     name: "Calibration Step Wedge Block — 1018 Steel",
     description:
-      "Precision-ground 5-step calibration block, CNC/EDM machined to IIW-style tolerances.",
+      "Machined to the specified step dimensions and tolerances, with dimensional verification available on request.",
     spec: "Dimensional traceability available on request",
     icon: "testBlock",
     image: "/products/calibration-step-block-b.png",
@@ -618,11 +618,11 @@ export const bestsellerProducts: Product[] = [
   },
   {
     id: "cod-wedge-block",
-    category: "Calibration Standards",
-    name: "COD Reference Wedge Block",
+    category: "Accessories",
+    name: "COD Contoured Ultrasonic Wedge",
     description:
-      "Machined wedge-profile reference block used for crack-opening-displacement (COD) gauge calibration.",
-    spec: "Custom sizes available on request",
+      "Ultrasonic wedge with circumferential outside-diameter contour, matched to the pipe, probe and inspection configuration.",
+    spec: "Circumferential Outside Diameter (COD) contour",
     icon: "wedge",
     image: "/products/cod-wedge-block.png",
   },
@@ -672,7 +672,7 @@ export const bestsellerProducts: Product[] = [
     name: "TR Probe",
     description:
       "Twin-crystal transmit-receive probe for near-surface flaw detection and thickness gauging.",
-    spec: "Straight and flexible ECT-RFT-NFT probes with TUD cables",
+    spec: "Twin-crystal transmit-receive ultrasonic probes for thickness measurement and near-surface inspection.",
     icon: "wedge",
     image: "/products/tr-probe.png",
   },
@@ -682,7 +682,7 @@ export const bestsellerProducts: Product[] = [
     name: "Normal Beam Probe",
     description:
       "Single-element straight-beam probe engineered for consistent coupling and stable amplitude response.",
-    spec: "Compatible with all major NDT instruments",
+    spec: "Compatibility confirmed against the instrument model, connector type and technical requirements.",
     icon: "probe",
     image: "/products/normal-beam-probe.png",
   },
@@ -692,7 +692,7 @@ export const bestsellerProducts: Product[] = [
     name: "Ultrasonic Transducer Cable",
     description:
       "Shielded, low-noise transducer cable with locking connectors for stable, drift-free readings in the field.",
-    spec: "Compatible with all major NDT instruments",
+    spec: "Compatibility confirmed against the instrument model, connector type and technical requirements.",
     icon: "transducer",
     image: "/products/transducer-cable.png",
   },
@@ -713,7 +713,7 @@ export const bestsellerProducts: Product[] = [
     name: "Coupling & Cleaning Bulb",
     description:
       "Squeeze-bulb applicator for couplant and surface cleaning ahead of probe contact.",
-    spec: "Compatible with all major NDT instruments",
+    spec: "Squeeze-bulb couplant applicator and surface cleaning tool",
     icon: "wedge",
     image: "/products/cleaning-bulb.png",
   },
@@ -733,7 +733,7 @@ export const bestsellerProducts: Product[] = [
     name: "Single Element Probe",
     description:
       "Knurled single-crystal contact probe for general-purpose ultrasonic thickness and flaw testing.",
-    spec: "Compatible with all major NDT instruments",
+    spec: "Compatibility confirmed against the instrument model, connector type and technical requirements.",
     icon: "probe",
     image: "/products/single-element-probe.png",
   },
@@ -749,12 +749,12 @@ export const bestsellerProducts: Product[] = [
   },
   {
     id: "pie-gauge",
-    category: "Inspection Equipment",
-    name: "Weld Pie Gauge",
+    category: "Conventional NDT",
+    name: "Magnetic Pie Field Indicator",
     description:
-      "Octagonal weld pie gauge for measuring fillet weld leg length, throat size, and undercut depth on-site.",
-    spec: "Made in USA",
-    icon: "welding",
+      "Magnetic pie-field indicator used to check magnetic-field direction during magnetic particle inspection.",
+    spec: "Part of the MPI accessory kit",
+    icon: "magneticParticle",
     image: "/products/pie-gauge.png",
   },
   {
@@ -833,9 +833,9 @@ export const serviceMeta: ServiceMeta[] = [
     subtitle:
       "Tube & Tubular Inspection · Advanced Ultrasonic Inspection · Pipeline Inspection",
     intro:
-      "We specialize in Eddy Current, Remote Field, Near Field, and IRIS Ultrasonic Testing for both ferrous and non-ferrous tubes used in heat exchangers, boilers, and condensers.",
+      "We select ECT, RFT, NFT or IRIS according to tube material, geometry and inspection objectives for heat exchangers, boilers and condensers.",
     cardDescriptor: "Tube inspection, advanced ultrasonic & pipeline screening",
-    heroVisualLabel: "PAUT weld scan in progress",
+    heroVisualLabel: "Guided-wave, pulsed eddy current and remote visual inspection equipment.",
     heroImage: "/services/advanced-ndt-hero.jpg",
     galleryImage: "/services/advanced-ndt-gallery.jpg",
     ctaImage: "/services/advanced-ndt-cta.jpg",
@@ -853,7 +853,7 @@ export const serviceMeta: ServiceMeta[] = [
     intro:
       "Ultrasonic Testing uses high-frequency sound waves to detect and evaluate internal and surface-connected discontinuities in materials and welds, while Ultrasonic Thickness Gauging measures the remaining wall thickness of pipes, tanks, tubes and components from one accessible surface.",
     cardDescriptor: "Field-proven flaw detection & material verification",
-    heroVisualLabel: "UT thickness gauging on a pressure line",
+    heroVisualLabel: "Ultrasonic flaw detection and ultrasonic thickness gauging collage.",
     heroImage: "/services/conventional-ndt-hero.jpg",
     galleryImage: "/services/conventional-ndt-gallery.jpg",
     ctaImage: "/services/conventional-ndt-cta.jpg",
@@ -890,9 +890,9 @@ export const serviceMeta: ServiceMeta[] = [
     headline: "Understand the material.",
     subtitle: "Chemical Analysis · Material Verification · Metallurgical Evaluation",
     intro:
-      "Portable XRF and optical emission analysis confirm material chemistry on site, and in-situ metallography examines microstructure directly on the component without damaging it.",
+      "Portable XRF and optical emission analysis assess material chemistry on site. In-situ metallography examines the microstructure after localized surface preparation, normally without removing a bulk sample.",
     cardDescriptor: "Chemical analysis, material verification & metallurgical evaluation",
-    heroVisualLabel: "In-situ metallography on a weld cross-section",
+    heroVisualLabel: "Laboratory examination of a metallurgical specimen",
     heroImage: "/services/destructive-testing-hero.jpg",
     galleryImage: "/services/group-chemical-metallurgical.jpg",
     ctaImage: "/services/destructive-testing-cta.jpg",
@@ -904,7 +904,7 @@ export const serviceMeta: ServiceMeta[] = [
     number: "05",
     slug: "training-certification",
     title: "Training & Certification",
-    eyebrow: "ASNT LEVEL I · II · III",
+    eyebrow: "NDT LEVEL I · II · III TRAINING",
     headline: "Build the expertise.",
     subtitle: "NDT Level I, II & III Training",
     intro:
@@ -928,7 +928,7 @@ export const serviceMeta: ServiceMeta[] = [
     intro:
       "Comprehensive precision manufacturing and fabrication services for industrial, engineering, and NDT applications — from prototype to batch production.",
     cardDescriptor: "Precision fabrication for NDT & industrial applications",
-    heroVisualLabel: "CNC turning of a calibration tube blank",
+    heroVisualLabel: "Illustration of precision machining of a metal component.",
     heroImage: "/services/manufacturing-hero.jpg",
     galleryImage: "/services/manufacturing-gallery.jpg",
     ctaImage: "/services/manufacturing-cta.jpg",
@@ -941,7 +941,7 @@ export const advancedNdtGroups: ServiceMethodGroup[] = [
   {
     title: "Tube & Tubular Inspection",
     intro:
-      "We specialize in Eddy Current, Remote Field, Near Field, and IRIS Ultrasonic Testing for both ferrous and non-ferrous tubes used in heat exchangers, boilers, and condensers.",
+      "We select ECT, RFT, NFT or IRIS according to tube material, geometry and inspection objectives for heat exchangers, boilers and condensers.",
     image: "/services/group-tube-inspection.jpg",
     methods: [
       {
@@ -1000,8 +1000,11 @@ export const advancedNdtGroups: ServiceMethodGroup[] = [
         code: "TOFD",
         name: "Time of Flight Diffraction",
         scope: "New construction & in-service welds",
-        points: ["Sizes weld defects using diffracted sound waves"],
-        advantages: ["Accurate sizing", "Full weld coverage", "Digital record"],
+        points: [
+          "Sizes weld defects using diffracted sound waves",
+          "Examination coverage depends on component geometry, the qualified procedure and technique limitations.",
+        ],
+        advantages: ["Accurate sizing", "Coverage to Qualified Procedure", "Digital record"],
         icon: "ultrasonic",
       },
     ],
@@ -1042,7 +1045,7 @@ export const conventionalNdtGroups: ServiceMethodGroup[] = [
   {
     title: "Conventional Methods",
     intro:
-      "Field-proven techniques for thickness measurement, flaw detection and material verification — single-sided access, immediate, actionable results.",
+      "Field-proven methods for flaw detection, thickness measurement, surface inspection and material assessment, selected to suit the component and inspection requirements.",
     image: "/services/group-conventional-methods.jpg",
     methods: [
       {
@@ -1106,7 +1109,10 @@ export const conventionalNdtGroups: ServiceMethodGroup[] = [
         code: "HT",
         name: "Hardness Testing",
         scope: "Metal surfaces",
-        points: ["Verifies material strength", "Heat-treatment effectiveness"],
+        points: [
+          "Measures hardness and supports assessment of heat-treatment condition.",
+          "Heat-treatment effectiveness",
+        ],
         icon: "hardness",
       },
       {
@@ -1120,7 +1126,9 @@ export const conventionalNdtGroups: ServiceMethodGroup[] = [
         code: "PWHT",
         name: "Post Weld Heat Treatment",
         scope: "Pressure vessels, piping, process equipment",
-        points: ["Relieves residual stress", "Restores mechanical properties after welding"],
+        points: [
+          "Controlled post-weld heat treatment to reduce residual stresses and achieve specified material properties, where required.",
+        ],
         icon: "welding",
       },
     ],
@@ -1157,7 +1165,9 @@ export const metallographyGroups: ServiceMethodGroup[] = [
         code: "ISM",
         name: "In-Situ Metallography",
         scope: "Welds, power plants, pipelines",
-        points: ["On-site microstructure analysis without damaging the component"],
+        points: [
+          "On-site microstructural assessment following localized surface preparation, normally without removing a bulk sample.",
+        ],
         icon: "metallography",
       },
       {
@@ -1220,7 +1230,9 @@ export const specializedInspectionGroups: ServiceMethodGroup[] = [
         code: "OES",
         name: "Optical Emission Spectroscopy",
         scope: "Spark testing",
-        points: ["Full elemental composition where XRF is not sufficient"],
+        points: [
+          "Elemental analysis, including carbon where supported by the instrument and calibration, when XRF alone is insufficient.",
+        ],
         advantages: ["Carbon and light-element analysis"],
         icon: "spectroscopy",
       },
@@ -1228,7 +1240,9 @@ export const specializedInspectionGroups: ServiceMethodGroup[] = [
         code: "ISM",
         name: "In-Situ Metallography",
         scope: "Welds, power plants, pipelines",
-        points: ["On-site microstructural assessment without removing material"],
+        points: [
+          "On-site microstructural assessment following localized surface preparation, normally without removing a bulk sample.",
+        ],
         icon: "metallography",
       },
       {
@@ -1236,8 +1250,7 @@ export const specializedInspectionGroups: ServiceMethodGroup[] = [
         name: "Post Weld Heat Treatment",
         scope: "Pressure vessels, piping, process equipment",
         points: [
-          "Relieves residual stress",
-          "Restores mechanical properties after welding",
+          "Controlled post-weld heat treatment to reduce residual stresses and achieve specified material properties, where required.",
         ],
         advantages: ["Calibrated cycle records", "Chart verification"],
         icon: "welding",
@@ -1338,7 +1351,7 @@ export const manufacturingContent = {
     {
       name: "Calibration Blocks",
       description:
-        "CNC / EDM machined calibration standards manufactured to IIW and ASME tolerances.",
+        "CNC/EDM-machined calibration standards manufactured to the applicable product standard, approved drawing and customer requirements.",
       specs: [
         "V1/5 (A2) · IIW Type 1 · IIW Type 2 · V1 · V2 · DC · DSC",
         "ASTM E127 FBH block sets · NAVSHIPS test blocks",
@@ -1354,7 +1367,7 @@ export const manufacturingContent = {
 export const whyVardann = [
   "Complete NDT Solutions under one roof",
   "Custom Manufacturing & Engineering Support",
-  "Fast Delivery for Standard Products",
+  "Delivery Schedules Confirmed per Order",
   "Precision CNC & EDM Manufacturing",
   "Technical Expertise & Application Support",
   "Global Supply Capability",
