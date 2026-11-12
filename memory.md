@@ -517,3 +517,8 @@ Replacement". Done, with these outcomes worth remembering:
   environment variables, so `/api/contact` returns 503 and the form shows
   the mailto fallback. Needs `RESEND_API_KEY` + `CONTACT_FROM_EMAIL` on a
   Resend-verified domain. Never been tested end to end.
+
+## Git remotes / merge notes (2026-11-12)
+- origin = luci15/vardann-tech (own fork); upstream = millisheth1104/vardann-tech (teammate, source of corrections).
+- Decision: lead-capture brochure popup (Google Sheets via /api/catalogue-lead) is KEPT over upstream's plain-link button. Re-apply it when merging future upstream changes to BrochureFloatingButton.tsx / ProductGrid.tsx.
+- Upstream renamed services/destructive-testing -> metallography-material-analysis; clear .next if tsc shows validator errors.

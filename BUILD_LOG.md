@@ -31,3 +31,9 @@
   TypeScript errors); confirmed all 24 image paths referenced in
   `content.ts` exist on disk; confirmed all 24 `/products` page image
   requests return 200 via a live dev-server check.
+
+## 2026-11-12 - Merged upstream/main (millisheth1104)
+- Merged 14 upstream commits (corrections register, new pages, legal pages, product images).
+- Conflicts: BrochureFloatingButton.tsx (kept lead-capture popup), ProductGrid.tsx (kept upstream enquiry button + deliveryNote; Download Brochure now opens popup via open-brochure-modal event).
+- Backup of pre-merge state: branch backup/pre-upstream-merge.
+- Cleared stale .next cache; dev server runs on :3000.
