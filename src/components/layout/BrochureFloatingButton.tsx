@@ -164,7 +164,7 @@ export default function BrochureFloatingButton() {
 
   // Validation criteria
   const isNameValid = name.trim().length > 0;
-  const isEmailValid = email.trim().length > 0 && email.includes("@") && email.includes(".");
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const isPhoneValid = phone.trim().replace(/\D/g, "").length >= 6;
   const isFormValid = isNameValid && isEmailValid && isPhoneValid && agreed;
 

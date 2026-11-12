@@ -3,26 +3,45 @@
  * VARDANN TECH - GOOGLE APPS SCRIPT FOR BROCHURE LEADS
  * ============================================================================
  * 
- * INSTRUCTIONS TO SET UP OR FIX YOUR GOOGLE SHEET:
+ * WHY THE PHONE NUMBER SHOWS "#ERROR!" (Formula parse error):
+ * -------------------------------------------------------------
+ * When a phone number starts with a plus sign (e.g., "+91 98765 43210"),
+ * Google Sheets and Excel interpret the leading "+" as an arithmetic formula
+ * (like "= +91 98765 43210"). Because of the spaces, Google Sheets cannot
+ * calculate it as math and throws "#ERROR! (Formula parse error)".
+ *
+ * HOW THIS SCRIPT FIXES IT:
+ * 1. It explicitly sets the Phone column/cell format to Plain Text ('@').
+ * 2. It sets the phone value directly as text so it is never evaluated as a formula.
+ * 3. It includes a built-in helper function `fixExistingPhoneErrors()` to fix
+ *    any rows that already have "#ERROR!" in your sheet.
+ * 
+ * ============================================================================
+ * STEP-BY-STEP SETUP / UPDATE INSTRUCTIONS:
+ * ============================================================================
  * 
  * 1. Open your Google Sheet in your web browser.
  * 2. In the top menu, click on: Extensions > Apps Script
  * 3. Delete any code currently in the editor (Code.gs).
- * 4. Paste the ENTIRE code below into the editor.
+ * 4. Paste this ENTIRE file into the editor.
  * 5. Click the floppy disk icon ("Save project") or press Ctrl + S.
  * 
- * --- CRITICAL DEPLOYMENT STEP (Most common reason for failure) ---
- * 6. In the top right corner, click on "Deploy" > "Manage deployments".
+ * --- HOW TO FIX EXISTING "#ERROR!" ROWS ALREADY IN YOUR SHEET ---
+ * 6. In the Apps Script toolbar (next to "Debug"), select "fixExistingPhoneErrors"
+ *    from the function dropdown, then click "Run".
+ *    (Accept Google's permission prompt if asked).
+ *    All existing broken phone cells will immediately become clean plain text!
+ * 
+ * --- CRITICAL DEPLOYMENT STEP (Required for new submissions) ---
+ * 7. In the top right corner, click on "Deploy" > "Manage deployments".
  *    - Click the pencil icon (Edit) next to your active deployment.
- *    - In the "Version" dropdown, click "New version".
+ *    - In the "Version" dropdown, select "New version".
  *    - Ensure "Execute as" is set to: "Me (your email)".
- *    - Ensure "Who has access" is set to: "Anyone" (NOT "Only myself").
+ *    - Ensure "Who has access" is set to: "Anyone".
  *    - Click "Deploy".
- *    (Alternatively, if creating a new one: Deploy > New deployment > Web app >
- *     Execute as: Me > Who has access: Anyone > Deploy).
- * 7. Copy the "Web app URL" (ends with /exec).
- * 8. In your project's .env.local file, verify that GOOGLE_SHEET_WEBHOOK_URL
- *    matches this Web app URL.
+ *    (Note: If you don't select "New version", Google continues running the old code!)
+ * 8. If you created a new deployment instead, copy the new "Web app URL" (ends with /exec)
+ *    and update GOOGLE_SHEET_WEBHOOK_URL in .env.local.
  * ============================================================================
  */
 
@@ -39,6 +58,7 @@ function doPost(e) {
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(["Timestamp", "Name", "Email", "Phone", "Company"]);
       sheet.getRange(1, 1, 1, 5).setFontWeight("bold").setBackground("#f3f4f6");
+      sheet.getRange("D:D").setNumberFormat("@");
     }
 
     var data = {};
@@ -53,13 +73,19 @@ function doPost(e) {
     }
 
     var timestamp = new Date();
-    var name = data.name || "";
-    var email = data.email || "";
-    var phone = data.phone || "";
-    var company = data.company || "";
+    var name = (data.name || "").toString().trim();
+    var email = (data.email || "").toString().trim();
+    var rawPhone = (data.phone || "").toString().trim();
+    var company = (data.company || "").toString().trim();
 
-    // Append the lead to the next available row
-    sheet.appendRow([timestamp, name, email, phone, company]);
+    // Clean up any leading apostrophe if passed
+    var cleanPhone = rawPhone.replace(/^'+/, "").trim();
+
+    // Append row with blank phone first, then set formatted phone cell as Plain Text '@'
+    // This prevents Google Sheets from parsing leading "+" as a formula
+    sheet.appendRow([timestamp, name, email, "", company]);
+    var newRow = sheet.getLastRow();
+    sheet.getRange(newRow, 4).setNumberFormat("@").setValue(cleanPhone);
 
     return ContentService.createTextOutput(
       JSON.stringify({ status: "success", message: "Lead added successfully" })
@@ -83,4 +109,38 @@ function doGet(e) {
       message: "Vardann Tech Google Sheet Webhook is active and responding."
     })
   ).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * ONE-CLICK FIX FOR EXISTING ROWS IN YOUR GOOGLE SHEET:
+ * ----------------------------------------------------
+ * Select this function in the Apps Script dropdown menu and click "Run".
+ * It iterates through Column D (Phone) and repairs all existing cells
+ * showing #ERROR! or formula-parsed "+..." numbers into clean Plain Text.
+ */
+function fixExistingPhoneErrors() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+
+  // Format entire column D as Plain Text
+  sheet.getRange("D:D").setNumberFormat("@");
+
+  for (var r = 2; r <= lastRow; r++) {
+    var cell = sheet.getRange(r, 4);
+    var formula = cell.getFormula();
+    var displayVal = cell.getDisplayValue();
+    var rawVal = cell.getValue();
+
+    // Check if cell has a formula like "=+91 98765 43210" or "=91 98765 43210"
+    if (formula && formula.length > 1) {
+      var repaired = formula.replace(/^=\+?/, "+");
+      cell.setNumberFormat("@").setValue(repaired);
+    } else if (displayVal === "#ERROR!" || String(rawVal).indexOf("#ERROR") !== -1) {
+      if (formula) {
+        var repaired = formula.replace(/^=\+?/, "+");
+        cell.setNumberFormat("@").setValue(repaired);
+      }
+    }
+  }
 }

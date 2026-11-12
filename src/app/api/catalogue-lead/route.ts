@@ -5,34 +5,22 @@ export async function GET() {
   if (!webhookUrl || webhookUrl.trim() === "") {
     return NextResponse.json({
       configured: false,
-      message: "GOOGLE_SHEET_WEBHOOK_URL is not configured in .env.local",
+      message: "GOOGLE_SHEET_WEBHOOK_URL is not configured.",
     });
   }
 
   try {
     const res = await fetch(webhookUrl.trim(), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: "Diagnostic Test",
-        email: "test@example.com",
-        phone: "+91 0000000000",
-        company: "Vardann Tech Diagnostic",
-      }),
+      method: "GET",
       redirect: "follow",
     });
 
     const text = await res.text();
-    const hasMissingDoPost = text.includes("Script function not found: doPost");
-    const isSuccess = res.ok && !hasMissingDoPost;
-
     return NextResponse.json({
       configured: true,
-      webhookUrl: webhookUrl.trim(),
       status: res.status,
-      success: isSuccess,
-      missingDoPost: hasMissingDoPost,
-      responsePreview: text.slice(0, 300),
+      online: res.ok,
+      response: text.slice(0, 200),
     });
   } catch (error: any) {
     return NextResponse.json({
@@ -55,6 +43,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      return NextResponse.json(
+        { error: "Please provide a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    // Leading "+" (like +91) causes Google Sheets to treat phone numbers as formulas,
+    // which throws a "#ERROR!" (Formula parse error) unless the column/cell is formatted
+    // as Plain Text or handled as text.
+    const cleanPhone = phone.trim();
+
     const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL;
     let sheetSynced = false;
 
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
           body: JSON.stringify({
             name: name.trim(),
             email: email.trim(),
-            phone: phone.trim(),
+            phone: cleanPhone,
             company: (company || "").trim(),
           }),
           redirect: "follow",
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
     } else {
       console.warn(
         "GOOGLE_SHEET_WEBHOOK_URL not configured. Lead recorded locally in server logs:",
-        { name, email, phone, company }
+        { name, email, phone: cleanPhone, company }
       );
     }
 
