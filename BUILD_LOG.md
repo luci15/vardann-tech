@@ -37,3 +37,32 @@
 - Conflicts: BrochureFloatingButton.tsx (kept lead-capture popup), ProductGrid.tsx (kept upstream enquiry button + deliveryNote; Download Brochure now opens popup via open-brochure-modal event).
 - Backup of pre-merge state: branch backup/pre-upstream-merge.
 - Cleared stale .next cache; dev server runs on :3000.
+
+## 2026-11-12 - Real product photos (white background) + modal gallery
+- 15 client studio photos processed to clean white bg (edge-aware bg mask, flat-field vignette/cast correction, light contrast + sharpen), 1400px JPEG, saved in public/products/*.jpg.
+- Originals kept pristine in source-photos/2026-11-12/ (1-15.jpg).
+- Mapped: calibration-tubes (closeup main + 6-photo gallery, old collage last), angle-beam-probes (+1), normal-beam-probe (+1), tr-probe, v2-calibration-block, calibration-step-block-a (carbon steel wedge).
+- NEW product calibration-step-block-ss (stainless wedges; copy only from engravings).
+- Product.gallery?: string[] added; ProductGrid modal shows thumbnails; modal image panel bg-offwhite -> bg-white.
+- Verified: tsc + eslint clean; /products 200; all new images in HTML; image optimizer 200.
+
+## 2026-11-12 - Product photos v2 (user feedback: ragged copper tube, cropped look, product altered)
+- scripts/whitebg.py v2: colour-rescue mask (soft-focus copper no longer lost), cast-shadow growth (strict default / 'loose' for 9,11,14), near-outline sliver whitening, flat-field only + light denoise/unsharp (CLAHE removed - it blotched metal).
+- Framing: whole products centred square at ~78%; close-ups keep full frame or largest square holding the whole visible product - no cropping into product.
+- Output 1800px q92, renamed *-hd.jpg (avoids Next image cache). Calibration Tubes main photo -> full-length pair (#12).
+- Verified: tsc clean, /products 200, no missing image files, optimizer 200.
+
+## 2026-11-12 - Product photos v3 (user: white patches on products)
+- Diagnosed per-stage with WHITEBG_DIAG overlay. Causes: (1) flat-field gain clipped bright steel to 255 = white patch on white page; (2) 2%-wide outline fade whitened steel near edges; (3) bg flood leaked into steel highlights at frame edges (11/13/15); (4) exclusion polygons sliced tube ends (9/12).
+- Fixes in scripts/whitebg.py: soft-knee highlight roll-off, ceiling 242 (product never page-white); outline fade limited to 5px; texture barrier in 8% frame band; shadow growth never seeded at frame edge; 'tube' mode = gap closing along tube axis AND across it; close-up frames trimmed 1.2%; WHITEBG_CROP pre-crop (used on 13: x>=0.13).
+- Per-image args: 7 & 13 shadow exclusions; 9/12 exclusions re-measured on gridded crops; loose shadows 9,14; tube mode 9,11-15.
+- Output renamed *-v3.jpg. Verified visually all 15 + /products 200, optimizer 200, no missing files.
+- Exact v3 invocations (python -I scripts/whitebg.py <src> <out> <debug> <exclude|-> <strict|loose> [tube]):
+  - 1-6, 8, 10: - strict
+  - 7: "0.05,0.62 0.235,0.665 0.27,0.712 0.31,0.742 0.35,0.765 0.35,0.9 0.05,0.9" strict
+  - 9: "0.92,0 1,0 1,0.5 0.92,0.5" loose tube
+  - 11, 15: - strict tube
+  - 12: "0,0.69 0.9,1 0,1|0,0 0.165,0 0.165,0.21 0,0.21|0.993,0 1,0 1,0.922 0.993,0.922|0.965,0.922 1,0.922 1,1 0.965,1" strict tube
+  - 13 (final, no crop): WHITEBG_INCLUDE="0,0.157 0.1,0.227 0.2,0.294 0.2,0.50 0.1,0.436 0,0.378" and "0,0.472 0.0805,0.517 0.0805,0.65 0,0.65" strict tube
+  - 14: - loose tube
+- #13 trade-off removed: full frame restored; WHITEBG_INCLUDE (force-product polygon, measured from gridded crops) keeps the steel tube intact at the frame edge. Output calibration-tubes-closeup-v4.jpg.

@@ -522,3 +522,13 @@ Replacement". Done, with these outcomes worth remembering:
 - origin = luci15/vardann-tech (own fork); upstream = millisheth1104/vardann-tech (teammate, source of corrections).
 - Decision: lead-capture brochure popup (Google Sheets via /api/catalogue-lead) is KEPT over upstream's plain-link button. Re-apply it when merging future upstream changes to BrochureFloatingButton.tsx / ProductGrid.tsx.
 - Upstream renamed services/destructive-testing -> metallography-material-analysis; clear .next if tsc shows validator errors.
+
+## Product photos - white-background pipeline (2026-11-12)
+- Site product cards/modal/hero fan are bg-white, so new real photos are shipped as JPEG on pure white (not transparent PNG). Script: edge mask (max Sobel over Lab) -> border-connected non-edge = bg; fill holes + give back bg-coloured islands; divide by inpainted bg illumination (removes vignette + colour cast); feather alpha 1.1px; square canvas unless product runs off-frame (then crop flush).
+- Per-image fixes needed: exclusion polygons for props (photo 12: black mat bottom-left + glass top-left; photo 9: bowl at right edge), crop for ragged tube end (photo 14). Always check by compositing onto navy.
+- Product.gallery (optional) = extra photos as modal thumbnails. Originals: source-photos/2026-11-12/.
+- calibration-step-block-b and iiw-type2-block still use renders (no matching real photo yet).
+- Pipeline script saved at scripts/whitebg.py (args: in out debug [edge_scale] [crop x0,y0,x1,y1 or -] [exclude polys]).
+- v2 (same day): user rejected v1 for ragged copper tube + cropped framing + altered product look. Rules now: never CLAHE/local-contrast on product (blotches metal); keep shadows out via shadow-growth (strict default, 'loose' only for copper tube shots 9/11/14 - loose eats smooth steel on 7/13/15); never crop into product; prefer full-product photo as card image, close-ups go to gallery. Files are *-hd.jpg. Low RAM machine (~0.7 GB free) - script works at 2000px and frees arrays.
+- v3 (same day, user: 'white patches on product'): never let product reach 255 (knee 195, ceiling 242); outline fade max 5px; use WHITEBG_DIAG=<path> to see what each stage removed (red island, orange shadow, cyan fade, magenta clipped). Per-image invocations are recorded in BUILD_LOG.md; files now *-v3.jpg. Machine RAM is very low - run photos one at a time and retry on MemoryError.
+- WHITEBG_INCLUDE=<polys> forces product where a highlight equals the backdrop (used on #13 instead of cropping). Prefer this over cropping - user rejects trade-offs.

@@ -254,6 +254,8 @@ export type Product = {
   deliveryNote?: string;
   icon: IconKey;
   image: string;
+  /** Extra photos shown as thumbnails in the product detail modal. */
+  gallery?: string[];
 };
 
 export type CountryData = {
@@ -334,7 +336,18 @@ export const bestsellerProducts: Product[] = [
     spec: "30+ materials · milled, turned or EDM machined",
     deliveryNote: "Delivery schedules are confirmed based on specifications, quantity and material availability.",
     icon: "calibrationTube",
-    image: "/products/calibration-tubes.png",
+    // Real studio photos (Nov 2026, white background); the older catalogue
+    // collage stays last in the gallery. Main photo = the full-length pair,
+    // so the card shows the whole product rather than a close-up crop.
+    image: "/products/calibration-tubes-pair-v3.jpg",
+    gallery: [
+      "/products/calibration-tubes-closeup-v4.jpg",
+      "/products/calibration-tubes-engraving-v3.jpg",
+      "/products/calibration-tubes-sections-v3.jpg",
+      "/products/calibration-tube-copper-v3.jpg",
+      "/products/calibration-tube-copper-engraving-v3.jpg",
+      "/products/calibration-tubes.png",
+    ],
   },
   {
     // The catalogue's "ECT & RFET PROBES" page: straight and flexible tube
@@ -529,7 +542,8 @@ export const bestsellerProducts: Product[] = [
     spec: "Manufactured according to applicable technical specifications and customer requirements.",
     deliveryNote: "Delivery schedules are confirmed based on design, quantity and material availability.",
     icon: "probe",
-    image: "/products/angle-beam-probes.png",
+    image: "/products/angle-beam-probes-1-v3.jpg",
+    gallery: ["/products/angle-beam-probes-2-v3.jpg"],
   },
   {
     id: "calibration-step-block-a",
@@ -539,7 +553,20 @@ export const bestsellerProducts: Product[] = [
       "5-step 1018 carbon steel wedge block for ultrasonic thickness and sensitivity calibration.",
     spec: "Dimensional traceability available on request",
     icon: "testBlock",
-    image: "/products/calibration-step-block-a.png",
+    image: "/products/step-wedge-carbon-steel-v3.jpg",
+  },
+  {
+    // Added for the client's stainless step-wedge photos (Nov 2026); copy is
+    // limited to what is engraved on the blocks themselves.
+    id: "calibration-step-block-ss",
+    category: "Calibration Standards",
+    name: "Calibration Step Wedge Block — Stainless Steel",
+    description:
+      "5-step stainless steel wedge blocks for ultrasonic thickness gauge calibration, including the SS316 5-step UTG block.",
+    spec: "Steps 2.5, 5, 10, 15, 20 mm or 5, 10, 15, 20, 25 mm (SS316)",
+    icon: "testBlock",
+    image: "/products/step-wedge-stainless-steel-v3.jpg",
+    gallery: ["/products/step-wedge-ss316-utg-v3.jpg"],
   },
   {
     id: "calibration-step-block-b",
@@ -579,7 +606,7 @@ export const bestsellerProducts: Product[] = [
       "Compact 12.5mm V2 block in 1018 steel with a graduated 35°–85° angle scale, used to set probe index point, beam angle and range where access is tight.",
     spec: "BS 2704 · ISO 7963 — CS / MS / SS / AL",
     icon: "testBlock",
-    image: "/products/v2-calibration-block.png",
+    image: "/products/v2-block-photo-v3.jpg",
   },
   {
     // Listed as its own product at the client's request. Worth knowing for
@@ -674,7 +701,7 @@ export const bestsellerProducts: Product[] = [
       "Twin-crystal transmit-receive probe for near-surface flaw detection and thickness gauging.",
     spec: "Twin-crystal transmit-receive ultrasonic probes for thickness measurement and near-surface inspection.",
     icon: "wedge",
-    image: "/products/tr-probe.png",
+    image: "/products/tr-probe-photo-v3.jpg",
   },
   {
     id: "normal-beam-probe",
@@ -684,7 +711,8 @@ export const bestsellerProducts: Product[] = [
       "Single-element straight-beam probe engineered for consistent coupling and stable amplitude response.",
     spec: "Compatibility confirmed against the instrument model, connector type and technical requirements.",
     icon: "probe",
-    image: "/products/normal-beam-probe.png",
+    image: "/products/normal-beam-probe-1-v3.jpg",
+    gallery: ["/products/normal-beam-probe-2-v3.jpg"],
   },
   {
     id: "transducer-cable",
