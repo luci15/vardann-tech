@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
-import { serviceMeta, destructiveTestingGroups } from "@/lib/content";
+import { serviceMeta, metallographyGroups } from "@/lib/content";
 import ServiceHero from "@/components/services/ServiceHero";
 import MethodSection from "@/components/services/MethodSection";
 import ServiceNav from "@/components/services/ServiceNav";
 import CinematicCta from "@/components/services/CinematicCTA";
 
-const meta = serviceMeta.find((s) => s.id === "destructive-testing")!;
+const meta = serviceMeta.find((s) => s.id === "metallography-material-analysis")!;
 
 export const metadata: Metadata = {
-  title: "Destructive Testing | Vardann Tech and Engg LLP",
+  title: "Metallography and Material Analysis | Vardann Tech and Engg LLP",
   description:
-    "Positive material identification, optical emission spectroscopy and in-situ metallography — on-site chemical and metallurgical testing for welds, castings and components.",
+    "Positive material identification, optical emission spectroscopy, in-situ metallography and microstructure analysis — on-site chemical and metallurgical evaluation for welds, castings and components.",
 };
 
-export default function DestructiveTestingPage() {
+export default function MetallographyMaterialAnalysisPage() {
   return (
     <>
       <ServiceHero
@@ -25,7 +25,7 @@ export default function DestructiveTestingPage() {
         icon={meta.icon}
         image={meta.heroImage}
         codes={meta.eyebrow.split(" · ")}
-        badge="NACE Compliant Analysis"
+        badge="Alloy Verification & Metallurgical Evaluation"
       />
 
       <section className="section-divider bg-white/70 py-12 sm:py-16">
@@ -35,7 +35,7 @@ export default function DestructiveTestingPage() {
       </section>
 
       <div className="bg-continuous-light">
-        {destructiveTestingGroups.map((group) => (
+        {metallographyGroups.map((group) => (
           <MethodSection key={group.title} group={group} />
         ))}
       </div>
@@ -43,10 +43,10 @@ export default function DestructiveTestingPage() {
       <ServiceNav currentId={meta.id} />
 
       <CinematicCta
-        eyebrow="Destructive Testing"
+        eyebrow="Metallography and Material Analysis"
         headline="Know exactly what you're working with."
-        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirement."
-        visualLabel="On-site material chemistry verification"
+        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirements."
+        visualLabel="Laboratory examination of a metallurgical specimen"
         icon={meta.icon}
         image={meta.ctaImage}
       />

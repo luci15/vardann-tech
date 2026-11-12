@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-poppins);
   --font-heading: var(--font-lato);
-  --font-display: var(--font-russo-one);
+  --font-display: var(--font-dm-serif-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -190,17 +190,98 @@
   }
 }
 
-/* Russo One (--font-display) ships a single 400 weight and no italic, and
-   it's a heavy geometric face — at the tight negative tracking the display
-   headings were using, it crowded and read much heavier than the previous
-   serif did. Pinning weight to 400 blocks browser-synthesized bold, and
-   easing the tracking back toward neutral lightens the headings without
-   touching every call site. Deliberately unlayered so it wins over the
-   `tracking-*` / `font-bold` utilities (layered styles lose to unlayered
-   ones at equal specificity). */
+/* DM Serif Display (--font-display) ships a single 400 weight, so pinning
+   the weight here blocks browser-synthesized bold from a stray
+   `font-bold`. The slight negative tracking tightens the wide default
+   sidebearings at heading sizes. Note this rule must NOT set
+   `font-style` — the accent word in every two-tone heading relies on the
+   real italic. Deliberately unlayered so it wins over the `tracking-*` /
+   `font-bold` utilities (layered styles lose to unlayered ones at equal
+   specificity). */
 .font-display {
   font-weight: 400;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.012em;
+}
+
+/* Global-presence map entrance. Pure CSS keyframes driven by a single
+   class that an IntersectionObserver toggles once — no per-frame JS and no
+   animation-completion callbacks, both of which have proven fragile here
+   (throttled frames stall rAF loops and Framer exit callbacks).
+   Routes use SVG `pathLength="1"`, so a dashoffset of 1 -> 0 draws the
+   stroke regardless of its real geometric length. */
+@keyframes map-route-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes map-marker-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes map-halo-ping {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+
+/* fill-box + center origin so SVG circles scale about themselves rather
+   than the viewBox origin. */
+.map-marker,
+.map-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* The map is fully drawn and visible by DEFAULT. The entrance only exists
+   inside `.map-animate`, which an IntersectionObserver adds — so if that
+   observer never fires (throttled/backgrounded tab, no IO support, JS
+   disabled) the map still renders complete instead of blank. Never gate
+   content visibility on an animation callback.
+   `animation-fill-mode: both` applies each keyframe's from-state during
+   its stagger delay, which is what keeps items hidden until their turn
+   without hiding them in the base state. */
+.map-animate .map-route {
+  stroke-dasharray: 1;
+  animation: map-route-draw 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.map-animate .map-marker {
+  animation: map-marker-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.map-animate .map-halo {
+  animation: map-halo-ping 2.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-animate .map-route,
+  .map-animate .map-marker,
+  .map-animate .map-halo {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: revert-layer;
+  }
 }
 
 /* Preloader's sweeping accent bar. Pure CSS for the same reason the

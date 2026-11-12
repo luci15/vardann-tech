@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { company, navLinks, serviceMeta } from "@/lib/content";
+import { company, contactDetails, navLinks, serviceMeta } from "@/lib/content";
 import Logo from "./Logo";
 
 export default function Footer() {
@@ -10,7 +10,7 @@ export default function Footer() {
           <div>
             <Logo />
             <p className="mt-5 max-w-sm text-base leading-relaxed text-white/60">
-              {company.about}
+              {company.footerDescription}
             </p>
             <p className="text-eyebrow mt-5 text-[0.65rem] text-gold">
               Formerly known as {company.formerlyKnownAs}
@@ -52,8 +52,29 @@ export default function Footer() {
           <div>
             <p className="text-eyebrow text-[0.68rem] text-white/50">Connect</p>
             <ul className="mt-4 flex flex-col gap-2.5 text-sm text-white/60">
-              <li>{company.website}</li>
-              <li>Instagram / YouTube: {company.social}</li>
+              <li>
+                <a
+                  href={company.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-gold"
+                >
+                  {company.website}
+                </a>
+              </li>
+              {contactDetails.social.map((s) => (
+                <li key={s.href}>
+                  <span className="text-white/40">{s.label}: </span>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-gold"
+                  >
+                    {s.display}
+                  </a>
+                </li>
+              ))}
               <li className="pt-2 text-xs italic text-white/40">
                 &ldquo;{company.quote}&rdquo;
               </li>
@@ -65,6 +86,14 @@ export default function Footer() {
           <p>
             © {new Date().getFullYear()} {company.name}. All rights reserved.
           </p>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <Link href="/privacy-policy" className="transition-colors hover:text-gold">
+              Privacy Policy
+            </Link>
+            <Link href="/terms-and-conditions" className="transition-colors hover:text-gold">
+              Terms &amp; Conditions
+            </Link>
+          </nav>
           <p>
             Designed by <span className="text-white/70">The Pure Studio</span>
           </p>

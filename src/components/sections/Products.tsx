@@ -14,7 +14,7 @@ export default function Products() {
               Precision You Can <span className="text-vblue italic">Measure.</span>
             </>
           }
-          subtitle="Calibration tubes, probes, test blocks and welded specimens — manufactured to ASME standards with full traceability."
+          subtitle="Calibration tubes, probes, test blocks and welded specimens — manufactured in accordance with applicable ASME, ASTM, ISO or customer-specified requirements, with calibration and dimensional traceability available where applicable."
         />
         <div className="mt-14">
           <BestsellersCarousel />

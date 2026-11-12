@@ -44,7 +44,7 @@ export default function BestsellersCarousel() {
             style={{ scrollSnapAlign: "start" }}
           >
             <Link
-              href="/products"
+              href={`/products#${p.id}`}
               className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-vblue/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-vblue/50 hover:shadow-xl"
             >
               <div className="relative aspect-square w-full shrink-0">
@@ -71,7 +71,7 @@ export default function BestsellersCarousel() {
                 <p className="mt-2.5 line-clamp-3 min-h-[4.9rem] text-base leading-relaxed text-body">
                   {p.description}
                 </p>
-                <p className="mt-3 line-clamp-2 min-h-[2.2rem] text-[0.78rem] leading-snug tracking-normal text-steel italic">
+                <p className="mt-3 line-clamp-3 min-h-[3.3rem] text-[0.78rem] leading-snug tracking-normal text-steel italic">
                   {p.spec}
                 </p>
 

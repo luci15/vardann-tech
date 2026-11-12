@@ -335,3 +335,185 @@ before assuming a "module not found" build error is a code bug.
   GlobeCdn + CursorImageTrail.
 - Pages: `/`, `/about`, `/services`, `/products`, `/contact` — all verified render
   correctly and `npm run build` passes cleanly (static export, 6 routes).
+
+## Client correction list (Correction.docx) — applied 2026-09-10
+
+The client sent a 14-section correction document. All of it is applied
+**except §12 (contact details) and §13 (contact form)** — the user said
+verbatim: *"please just dont do anything for contact page"*. Those two
+sections are still outstanding and are the client's, not ours, to unblock.
+
+Decisions the user made when asked:
+- New service page name: **"Metallography and Material Analysis"** (not
+  "Metallography & Material Analysis").
+- Methods that appear in two disciplines (PMI / OES / ISM / PWHT) are
+  **cross-listed on both** pages — the duplication is deliberate.
+- Abbreviations: **MPT** and **LPT** (not MT / PT).
+
+Service count went 5 → 6. Slugs, `serviceMeta.id`, `capabilities.id` and the
+route directory names are now all the same string, so nav/footer/mega-menu/
+gallery/deck all derive their hrefs as `/services/${id}`. The hand-maintained
+`SERVICE_HREFS` table in `ServiceDeck.tsx` is gone — it had drifted and was
+pointing two different cards at the same page. Don't reintroduce it.
+
+`/services/destructive-testing` → `/services/metallography-material-analysis`
+is a permanent redirect in `next.config.ts`.
+
+### Claims that were deliberately weakened — do not "restore" them
+The client explicitly asked for these because they can't be substantiated:
+- RFT no longer claims "wall thinning up to 12 mm" (not verified for a
+  specific probe/equipment range).
+- Training is "aligned with applicable ASNT recommended practices" with
+  **in-house** certification — not "certified as per ASNT standards".
+- No NABL/NPL claim anywhere as a *manufacturing* standard. Products are
+  "manufactured in accordance with applicable ASME, ASTM, ISO or
+  customer-specified requirements, with calibration and dimensional
+  traceability available where applicable".
+- "Global Presence" → **"Global Supply Footprint"**: the company has no
+  office in the 14 listed countries, it has *supplied* them.
+
+### Product images
+`IMAGES-20260831T183334Z-1-001/IMAGES/` is the client's own product
+photography. Use it as the source for any new product card — do not download
+stock images from the web for this commercial site, and do not upscale the
+photos containing real employees (tried aura-sr and esrgan; both mangled a
+face). Product count went 24 → 39 to cover the §9 required categories.
+
+Products now deep-link: homepage bestseller cards point at
+`/products#<product-id>`, and `ProductGrid` opens that product's modal from
+the hash. Each modal has a per-product `mailto:` enquiry link built from
+`company.email`.
+
+## Contact page (2026-09-11)
+
+§12 and §13 are now done — the earlier "dont do anything for contact page"
+instruction was lifted when the user said "make a contact page".
+
+Contact details live in `contactDetails` in `content.ts`, not hardcoded in
+the page. Phone hrefs are E.164 (`tel:+919664050993`) while `display` keeps
+the brochure's spacing — keep both fields if you add a number.
+
+`POST /api/contact` sends via **Resend over plain `fetch`** — deliberately no
+SDK dependency. It needs `RESEND_API_KEY` plus `CONTACT_FROM_EMAIL` on a
+domain verified with Resend. **Without the key the route returns 503 on
+purpose** and the form shows a prefilled `mailto:` — don't "fix" that by
+making it fake a success. Recipients are info@ and admin@vardanntech.com.
+
+Spam protection is three layers: an off-screen honeypot named `website`, a
+2.5s minimum fill time (`renderedAt` from the client), and a 5-per-10-minute
+per-IP throttle. The honeypot and fill-time checks return **200** so a bot
+learns nothing — that's intentional, not a bug.
+
+Privacy Policy: was open here; now done (see "Website Corrections" below).
+
+## Product image sources (2026-09-11)
+
+Two sources, both the client's own — never stock photography:
+1. `IMAGES-20260831T183334Z-1-001/IMAGES/` — supplied photo set.
+2. `FINAL-COMPANY CATALOUGE.docx` → `word/media/image*.png`. Extract with
+   zipfile; the inline ones can be mapped to captions by walking
+   `word/document.xml` for `<w:t>` runs and `r:embed` attributes in order.
+   Many are floating/anchored and won't appear in that walk — images 28-50
+   are the ultrasonic test blocks, 5-16 the tubes/probes/wedges.
+
+**Always view an image before wiring it.** Filenames lie: `ect-rft-probes.png`
+was a photo of AWS *angle beam* probes, and shipped under the wrong product
+name until it was actually looked at. The catalogue images have engraved
+block names ("V1/5 (A2) Test Block", "DSC TEST BLOCK") which is the reliable
+way to identify them.
+
+Block standards (ISO 2400, BS 2704, ASTM E164, AWS 6.16.1B etc.) come from
+the catalogue's own "Block Type / Standard / Material Option" spec lines —
+don't invent standards for a block.
+
+Note: V2 **is** the IIW Type 2 block (BS 2704 A4 / ISO 7963), sold under
+both names. The user asked for them as two separate products, so there are
+two cards — `v2-calibration-block` and `iiw-type2-block` — carrying two
+different photographs of the same object. **That is deliberate, not an
+accidental duplicate**; don't merge them.
+
+
+## Typography (2026-09-11)
+
+**DM Serif Display** (headings) / **Lato** (sub-headings, eyebrow labels) /
+**Poppins** (body), mapped to `--font-display` / `--font-heading` /
+`--font-sans`. Replaced Russo One after a five-way proof
+(https://claude.ai/code/artifact/e25630f0-8e78-4797-bffa-c62e1a92e525 —
+Instrument Serif, DM Serif Display, Libre Bodoni, Italiana, Cormorant
+Infant, set on real Vardann headings).
+
+**Why this face won:** every heading is two-tone, with the accent word
+italic in engineering blue (`Company <em>Profile.</em>`). A face with no
+drawn italic makes that a browser-synthesized slant on every page — which
+is what Russo One was doing, and why Italiana was ruled out.
+
+Two things about `.font-display` in globals.css:
+- It pins `font-weight: 400` because the face has one weight, so
+  `font-bold` would be synthesized. It is **deliberately unlayered** so it
+  beats the `tracking-*` / `font-bold` utilities.
+- It must **never set `font-style`** — that would kill the accent italic.
+
+Tracking is `-0.012em` (was `-0.005em` for Russo One) to tighten this
+face's wider sidebearings at heading sizes.
+
+The logo is a PNG, so the wordmark doesn't follow the display face.
+
+
+## Vercel (2026-09-11)
+
+Project is **milli2/vardann-tech**, connected to the GitHub repo, so every
+push to `main` auto-deploys to production. No `.vercel` dir locally and the
+CLI is **logged out** — `vercel login` is needed before any CLI deploy.
+
+- Production, public: **https://vardann-tech.vercel.app**
+- Branch previews get `vardann-tech-git-<branch>-milli2.vercel.app`
+
+**Preview deployments are behind Vercel Authentication.** A preview URL
+302s to `vercel.com/sso-api`, so it is NOT shareable with a client until
+Deployment Protection is turned off for Preview (or a protection-bypass
+secret is used). Production is unprotected. Check this before promising
+anyone a preview link — `curl -I` the URL and look for the 302; following
+redirects with `curl -L` returns 200 from the *login page* and hides the
+problem.
+
+Branch `font/russo-one` exists only to show the client the old display face
+side by side with production. It reverts the font swap and nothing else.
+**Do not merge it** — delete it once the face is settled.
+
+
+## Website Corrections.docx (2026-09-30)
+
+A second client document: 15 numbered fixes plus an "Approved About Us
+Replacement". Done, with these outcomes worth remembering:
+
+- **Leadership / "Know the Owners" is gone** — section, `OwnersSection.tsx`,
+  and the `owners` / `Owner` placeholder data all deleted. Replaced by
+  `AboutVardann.tsx` fed from `aboutVardann` in `content.ts` (approved copy,
+  verbatim). The older "Who We Are" band above still says overlapping things
+  (2019, formerly ADVANCED NDT, regions served); left in place, flagged.
+- **Brochure is now a plain link** (`company.brochureHref`, opens in a new
+  tab). The old lead-capture modal + 2-minute auto-popup were deleted — the
+  modal validated name/email/phone and then **discarded them** (nothing was
+  ever sent), and scripted `a.click()` downloads are what mobile browsers
+  block. To ship a newer PDF, replace `/public/vardann-tech-brochure.pdf`.
+- **The brochure PDF itself still contains the claims the client had us
+  remove from the site**: NABL/NPL (pp. 2, 7), "3-6" days (p. 2), "as per
+  ASNT" (p. 10). Linking it publishes them. Needs a corrected PDF from the
+  client — we can't edit it.
+- **Privacy Policy + Terms & Conditions** exist at `/privacy-policy` and
+  `/terms-and-conditions`, copy in `src/lib/legal.ts`. **Drafted by us, not
+  supplied by the client or a lawyer**, written to match what the site
+  really does (contact form -> email, hosting provider, no analytics, no
+  cookies). If an analytics tool, CRM or newsletter is ever added, the
+  policy must change with it. Governing law/jurisdiction (India, Mumbai
+  courts) is our assumption from the HQ address.
+- **Delivery claims**: the "3-6 days" line is gone everywhere (angle beam
+  probes, weld scanner, calibration tubes, products subtitle, manufacturing
+  page), not just the three places the doc named — same unverified claim.
+  The long text lives in `Product.deliveryNote` (modal only); the carousel
+  clamps `spec` and would otherwise cut the sentence mid-way. Carousel
+  spec clamp is now 3 lines / `min-h-[3.3rem]` on every card.
+- **Contact form email delivery is NOT live.** Production has zero
+  environment variables, so `/api/contact` returns 503 and the form shows
+  the mailto fallback. Needs `RESEND_API_KEY` + `CONTACT_FROM_EMAIL` on a
+  Resend-verified domain. Never been tested end to end.

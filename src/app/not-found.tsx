@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { company } from "@/lib/content";
 import { FileDown, Home, Mail, Package, ShieldCheck } from "lucide-react";
 
 export default function NotFound() {
@@ -36,8 +37,9 @@ export default function NotFound() {
           </Link>
 
           <a
-            href="/vardann-tech-brochure.pdf"
-            download
+            href={company.brochureHref}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-vblue/20 bg-white/80 px-6 py-3 text-eyebrow text-[0.72rem] text-navy backdrop-blur-md transition-all duration-300 hover:border-vblue hover:bg-lightblue/60"
           >
             <FileDown className="h-4 w-4 text-vblue" />

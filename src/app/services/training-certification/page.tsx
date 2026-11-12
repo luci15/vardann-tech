@@ -10,7 +10,7 @@ const meta = serviceMeta.find((s) => s.id === "training-certification")!;
 export const metadata: Metadata = {
   title: "Training & Certification | Vardann Tech and Engg LLP",
   description:
-    "ASNT-aligned NDT Level I, II and III training and certification — theory with hands-on practical sessions across PAUT, TOFD, ECT, RFET, IRIS, UT, MT and PT methods.",
+    "Professional NDT Level I, II and III training aligned with applicable ASNT recommended practices, combining theoretical instruction with hands-on practical sessions across PAUT, TOFD, ECT, RFT, IRIS, UT, MPT and LPT methods.",
 };
 
 export default function TrainingCertificationPage() {
@@ -25,7 +25,7 @@ export default function TrainingCertificationPage() {
         icon={meta.icon}
         image={meta.heroImage}
         codes={meta.eyebrow.split(" · ")}
-        badge="ASNT Level I, II & III"
+        badge="NDT Level I, II & III Training"
       />
 
       {/* A touch warmer than the inspection pages — this discipline is
@@ -47,7 +47,7 @@ export default function TrainingCertificationPage() {
       <CinematicCta
         eyebrow="Training & Certification"
         headline="Build the expertise your team needs."
-        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirement."
+        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirements."
         visualLabel="ASNT-aligned NDT training session"
         icon={meta.icon}
         image={meta.ctaImage}
