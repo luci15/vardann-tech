@@ -66,3 +66,6 @@
   - 13 (final, no crop): WHITEBG_INCLUDE="0,0.157 0.1,0.227 0.2,0.294 0.2,0.50 0.1,0.436 0,0.378" and "0,0.472 0.0805,0.517 0.0805,0.65 0,0.65" strict tube
   - 14: - loose tube
 - #13 trade-off removed: full frame restored; WHITEBG_INCLUDE (force-product polygon, measured from gridded crops) keeps the steel tube intact at the frame edge. Output calibration-tubes-closeup-v4.jpg.
+
+## 2026-11-17 - Miniature TR Probe background
+- Old mini-tr-probe.png had a checkerboard 'fake transparency' baked into the pixels (tones 254/239) plus a baked soft drop shadow. Cut out with scripts/cutout-mini-tr-probe.py: border flood through bright-neutral pixels, then per-column scan from the bottom to drop the shadow (dark limit 70 for left probe x<600, 128 for right; gap between left connectors clamped at y=561), median-smoothed mask, 1px erode + 0.9px feather, white square canvas, 1400px q92 -> mini-tr-probe-v3.jpg.

@@ -753,7 +753,7 @@ export const bestsellerProducts: Product[] = [
       "Compact twin-crystal transmit-receive probe in a machined stainless housing, for near-surface flaw detection in restricted-access areas.",
     spec: "Twin-crystal, 5x5mm element configuration",
     icon: "wedge",
-    image: "/products/mini-tr-probe.png",
+    image: "/products/mini-tr-probe-v3.jpg",
   },
   {
     id: "single-element-probe",
