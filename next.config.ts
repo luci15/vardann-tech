@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Shared hosting (Hostinger) limits processes/memory during `next build`.
+  // One build worker keeps it inside those limits.
+  experimental: {
+    cpus: 1,
+  },
   async redirects() {
     return [
       {

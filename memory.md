@@ -533,3 +533,11 @@ Replacement". Done, with these outcomes worth remembering:
 - v3 (same day, user: 'white patches on product'): never let product reach 255 (knee 195, ceiling 242); outline fade max 5px; use WHITEBG_DIAG=<path> to see what each stage removed (red island, orange shadow, cyan fade, magenta clipped). Per-image invocations are recorded in BUILD_LOG.md; files now *-v3.jpg. Machine RAM is very low - run photos one at a time and retry on MemoryError.
 - WHITEBG_INCLUDE=<polys> forces product where a highlight equals the backdrop (used on #13 instead of cropping). Prefer this over cropping - user rejects trade-offs.
 - Source images can contain a baked-in checkerboard (not real alpha): PIL shows mode RGB, alpha 255. Detect by sampling corner pixel values (two tones). mini-tr-probe is a one-off script.
+
+## Hosting / deployment (Hostinger)
+- Host: Hostinger Business web hosting with Node.js (Next.js) apps. See `HOSTINGER-DEPLOY.md`.
+- Deploy settings: Next.js preset, Node 22, `npm install` / `npm run build` / `npm run start`.
+- Env vars set in hPanel only: `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `GOOGLE_SHEET_WEBHOOK_URL`. `.env.local` never goes in the zip.
+- Regenerate upload zip: stage source (exclude node_modules, .next, .git, .env.local, public/.next, source-photos, originals) then `tar.exe -a -c -f vardann-tech-hostinger.zip -C <stage> <top-level names>`. Never use PowerShell `Compress-Archive`/.NET `CreateFromDirectory` (backslash paths break on Linux).
+- `public/.next/` is a stray build cache - keep it out of git/zip.
+- Hostinger build must use webpack: Turbopack panics there (PostCSS process spawn fails). `package.json` build = `next build --webpack`, `next.config.ts` experimental.cpus = 1. If webpack build is OOM-killed, next step is building locally / VPS.

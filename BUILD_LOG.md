@@ -69,3 +69,17 @@
 
 ## 2026-11-17 - Miniature TR Probe background
 - Old mini-tr-probe.png had a checkerboard 'fake transparency' baked into the pixels (tones 254/239) plus a baked soft drop shadow. Cut out with scripts/cutout-mini-tr-probe.py: border flood through bright-neutral pixels, then per-column scan from the bottom to drop the shadow (dark limit 70 for left probe x<600, 128 for right; gap between left connectors clamped at y=561), median-smoothed mask, 1px erode + 0.9px feather, white square canvas, 1400px q92 -> mini-tr-probe-v3.jpg.
+
+## 2026-11-25 - Hostinger deployment prep
+- Target: Hostinger Business web hosting (Node.js / Next.js apps). Needs Node server because of `/api/contact` and `/api/catalogue-lead`; no static export.
+- `npm run build` passes (Next 16.3.0 Turbopack, 18 routes, 2 dynamic API routes).
+- Added `engines.node >=20.9.0` to package.json; added `GOOGLE_SHEET_WEBHOOK_URL` to `.env.example`.
+- Found `public/.next/` (108 MB stray build cache, 214 files tracked in git) - would be served publicly. Untracked from git index (`git rm --cached`, not committed), added to `.gitignore`, excluded from zip. Folder still on disk; safe to delete.
+- Produced `vardann-tech-hostinger.zip` (63.8 MB, 228 files, forward-slash paths via `tar -a`; .NET `CreateFromDirectory` writes backslashes - don't use). Excludes node_modules, .next, .git, .env.local, source-photos, docx/brochure originals, scripts.
+- Wrote `HOSTINGER-DEPLOY.md` (zip/GitHub steps, env vars, domain, post-deploy checks).
+- Not done: actual upload/deploy, env vars on Hostinger, domain DNS.
+
+## 2026-11-25 - Hostinger build failure fix
+- Hostinger build failed: Turbopack panic 'Failed to write app endpoint /page ... globals.css ... creating new process ... node process exited' (PostCSS child process blocked by host limits; install OK, build died after ~2 min).
+- Fix: `build` script -> `next build --webpack`; `experimental.cpus: 1` in next.config.ts. Local build passes (18 routes, webpack, 1 worker). Not yet re-verified on Hostinger.
+- Rebuilt `vardann-tech-hostinger.zip` with the fix.
