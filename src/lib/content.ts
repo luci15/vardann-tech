@@ -241,7 +241,7 @@ export const capabilities: Capability[] = [
 
 // Product catalogue for the "Bestsellers" carousel (Products section 1).
 // Images are real product photography supplied by the client
-// (public/products/*.png) — every entry below has a matching photo.
+// (public/products/*.webp / *.jpg) — every entry below has a matching photo.
 export type Product = {
   id: string;
   category: string;
@@ -346,7 +346,7 @@ export const bestsellerProducts: Product[] = [
       "/products/calibration-tubes-sections-v3.jpg",
       "/products/calibration-tube-copper-v3.jpg",
       "/products/calibration-tube-copper-engraving-v3.jpg",
-      "/products/calibration-tubes.png",
+      "/products/calibration-tubes.webp",
     ],
   },
   {
@@ -361,7 +361,7 @@ export const bestsellerProducts: Product[] = [
       "Straight and flexible ECT, RFT and NFT tube probes supplied with TUD cables, compatible with the leading NDT instruments for field and laboratory tube inspection.",
     spec: "Straight and flexible bodies · TUD cables",
     icon: "probe",
-    image: "/products/ect-rfet-nft-probes.png",
+    image: "/products/ect-rfet-nft-probes.webp",
   },
   {
     id: "customised-ut-probes",
@@ -371,7 +371,7 @@ export const bestsellerProducts: Product[] = [
       "Ultrasonic probes built to a specified frequency, element configuration and connector type for non-standard inspection geometries.",
     spec: "Made to customer frequency and connector specification",
     icon: "transducer",
-    image: "/products/customised-ut-probes.png",
+    image: "/products/customised-ut-probes.webp",
   },
   {
     id: "aod-cod-wedges",
@@ -381,7 +381,7 @@ export const bestsellerProducts: Product[] = [
       "Contoured ultrasonic wedges matched to pipe outside diameter, probe configuration and scanning orientation.",
     spec: "Supplied as matched sets or individually",
     icon: "wedge",
-    image: "/products/aod-cod-wedges.png",
+    image: "/products/aod-cod-wedges.webp",
   },
   {
     id: "probe-cables-connectors",
@@ -391,7 +391,7 @@ export const bestsellerProducts: Product[] = [
       "Coaxial probe cables and connectors in the common instrument terminations, supplied to length.",
     spec: "Lemo · BNC · Microdot terminations",
     icon: "probe",
-    image: "/products/probe-cables-connectors.png",
+    image: "/products/probe-cables-connectors.webp",
   },
   {
     id: "astm-e127-fbh-block-set",
@@ -401,7 +401,7 @@ export const bestsellerProducts: Product[] = [
       "Flat-bottom-hole reference block sets for ultrasonic distance-amplitude and area-amplitude calibration per ASTM E127.",
     spec: "Basic, area-amplitude and distance-amplitude sets",
     icon: "testBlock",
-    image: "/products/astm-e127-fbh-block-set.png",
+    image: "/products/astm-e127-fbh-block-set.webp",
   },
   {
     id: "navships-test-block",
@@ -411,7 +411,7 @@ export const bestsellerProducts: Product[] = [
       "Multi-hole ultrasonic reference block for sensitivity and resolution checks to the NAVSHIPS specification.",
     spec: "AISI 1018 steel · metric and imperial",
     icon: "testBlock",
-    image: "/products/navships-test-block.png",
+    image: "/products/navships-test-block.webp",
   },
   {
     id: "dc-test-block",
@@ -421,7 +421,7 @@ export const bestsellerProducts: Product[] = [
       "Distance-calibration block for angle beam probe index and refracted-angle verification.",
     spec: "ASTM E164 · BRR/AWS X-1 — CS / MS / SS / AL",
     icon: "testBlock",
-    image: "/products/dc-test-block.png",
+    image: "/products/dc-test-block.webp",
   },
   {
     id: "dsc-test-block",
@@ -431,7 +431,7 @@ export const bestsellerProducts: Product[] = [
       "Distance and sensitivity calibration block with engraved angle scale for shear-wave probe setup.",
     spec: "ASTM E164 · AWS 6.16.1B — CS / MS / SS / AL",
     icon: "testBlock",
-    image: "/products/dsc-test-block.png",
+    image: "/products/dsc-test-block.webp",
   },
   {
     id: "fbh-30-resolution-block",
@@ -441,7 +441,7 @@ export const bestsellerProducts: Product[] = [
       "Thirty flat-bottom holes from 0.050 in. to 1.250 in. depth across eight rows, for checking the depth resolution of straight-beam ultrasonic setups.",
     spec: "1018 steel · metric and imperial",
     icon: "testBlock",
-    image: "/products/fbh-30-resolution-block.png",
+    image: "/products/fbh-30-resolution-block.webp",
   },
   {
     id: "custom-pipe-blocks",
@@ -451,7 +451,7 @@ export const bestsellerProducts: Product[] = [
       "Pipe-section and welded plate calibration blocks machined to the curvature, wall thickness and reflector set a specific procedure calls for.",
     spec: "Chrome-nickel alloy, aluminium, cast iron, refractory alloy and more",
     icon: "testBlock",
-    image: "/products/custom-pipe-blocks.png",
+    image: "/products/custom-pipe-blocks.webp",
   },
   {
     id: "mpi-test-block",
@@ -461,7 +461,7 @@ export const bestsellerProducts: Product[] = [
       "Reference block for verifying magnetic particle system sensitivity and field adequacy before inspection.",
     spec: "Part of the MPI accessory kit",
     icon: "magneticParticle",
-    image: "/products/mpi-test-block.png",
+    image: "/products/mpi-test-block.webp",
   },
   {
     id: "mpi-field-indicator",
@@ -481,7 +481,7 @@ export const bestsellerProducts: Product[] = [
       "Hand blower for applying dry magnetic particle powder evenly across the test surface.",
     spec: "Part of the MPI accessory kit",
     icon: "magneticParticle",
-    image: "/products/mpi-blower.png",
+    image: "/products/mpi-blower.webp",
   },
   {
     id: "insitu-metallography-camera",
@@ -491,7 +491,7 @@ export const bestsellerProducts: Product[] = [
       "Portable metallurgical microscope and camera head for capturing microstructure directly on the component, without cutting a sample.",
     spec: "On-site microstructure imaging",
     icon: "metallography",
-    image: "/products/insitu-metallography-camera.png",
+    image: "/products/insitu-metallography-camera.webp",
   },
   {
     id: "electrolytic-polisher-etcher",
@@ -501,7 +501,7 @@ export const bestsellerProducts: Product[] = [
       "Bench unit for preparing a polished and etched surface in the field ahead of in-situ microstructure examination.",
     spec: "Adjustable current and etch time",
     icon: "metallography",
-    image: "/products/electrolytic-polisher-etcher.png",
+    image: "/products/electrolytic-polisher-etcher.webp",
   },
   {
     id: "pwht-control-panel",
@@ -511,7 +511,7 @@ export const bestsellerProducts: Product[] = [
       "Multi-zone heat treatment control panels with programmable ramp, soak and cool cycles and chart recording.",
     spec: "Multi-zone · programmable cycle control",
     icon: "welding",
-    image: "/products/pwht-control-panel.png",
+    image: "/products/pwht-control-panel.webp",
   },
   {
     id: "pwht-heating-accessories",
@@ -521,7 +521,7 @@ export const bestsellerProducts: Product[] = [
       "Ceramic pad heating elements, power and extension cables, connectors and insulation for post weld heat treatment set-ups.",
     spec: "Heating pads · cables · connectors · insulation",
     icon: "welding",
-    image: "/products/pwht-heating-accessories.png",
+    image: "/products/pwht-heating-accessories.webp",
   },
   {
     id: "welded-specimen-set",
@@ -531,7 +531,7 @@ export const bestsellerProducts: Product[] = [
       "Welded plate and pipe specimens containing specified intentional discontinuities for NDT training, personnel qualification and procedure validation.",
     spec: "Custom mock-up exchangers and tube bundles on request",
     icon: "weldedSpecimen",
-    image: "/products/welded-specimen-set.png",
+    image: "/products/welded-specimen-set.webp",
   },
   {
     id: "angle-beam-probes",
@@ -576,7 +576,7 @@ export const bestsellerProducts: Product[] = [
       "Machined to the specified step dimensions and tolerances, with dimensional verification available on request.",
     spec: "Dimensional traceability available on request",
     icon: "testBlock",
-    image: "/products/calibration-step-block-b.png",
+    image: "/products/calibration-step-block-b.webp",
   },
   {
     id: "iiw-type1-block",
@@ -586,7 +586,7 @@ export const bestsellerProducts: Product[] = [
       "Precision-machined 1018 carbon steel reference block with an angle-beam scale, radius, and reference holes for probe calibration and sensitivity checks.",
     spec: "ISO 2400-1972E · ASTM E164 — CS / MS / SS / AL",
     icon: "testBlock",
-    image: "/products/iiw-type1-block.png",
+    image: "/products/iiw-type1-block.webp",
   },
   {
     id: "v1-calibration-block",
@@ -596,7 +596,7 @@ export const bestsellerProducts: Product[] = [
       "IIW-style V1 reference block with a graduated angle scale and reference hole, used to verify probe index point, beam angle, and resolution.",
     spec: "ISO 2400 · BS 2704 — CS / MS / SS / AL",
     icon: "testBlock",
-    image: "/products/v1-calibration-block.png",
+    image: "/products/v1-calibration-block.webp",
   },
   {
     id: "v2-calibration-block",
@@ -621,7 +621,7 @@ export const bestsellerProducts: Product[] = [
       "The compact IIW Type 2 reference block, with 25mm and 50mm radii and an engraved angle scale, for probe index, refracted-angle and range calibration on thinner sections.",
     spec: "ISO 7963 · BS 2704 (A4) — CS / MS / SS / AL",
     icon: "testBlock",
-    image: "/products/iiw-type2-block.png",
+    image: "/products/iiw-type2-block.webp",
   },
   {
     id: "clad-step-block",
@@ -631,7 +631,7 @@ export const bestsellerProducts: Product[] = [
       "5-step calibration block with a stainless steel cladding layer over a 1018 carbon steel base, used for thickness and sensitivity calibration on clad or overlay welds.",
     spec: "1018 Carbon Steel base with 1mm stainless steel cladding",
     icon: "testBlock",
-    image: "/products/clad-step-block.png",
+    image: "/products/clad-step-block.webp",
   },
   {
     id: "radius-gauge-block",
@@ -641,7 +641,7 @@ export const bestsellerProducts: Product[] = [
       "Set of curved reference gauges spanning multiple radii, used to verify probe contact and calibrate curved-surface inspection setups.",
     spec: "Radii from 2.5 to 20 (as marked on each gauge)",
     icon: "testBlock",
-    image: "/products/radius-gauge-block.png",
+    image: "/products/radius-gauge-block.webp",
   },
   {
     id: "cod-wedge-block",
@@ -651,7 +651,7 @@ export const bestsellerProducts: Product[] = [
       "Ultrasonic wedge with circumferential outside-diameter contour, matched to the pipe, probe and inspection configuration.",
     spec: "Circumferential Outside Diameter (COD) contour",
     icon: "wedge",
-    image: "/products/cod-wedge-block.png",
+    image: "/products/cod-wedge-block.webp",
   },
   {
     id: "magnetic-yoke",
@@ -661,7 +661,7 @@ export const bestsellerProducts: Product[] = [
       "Vardann-branded electromagnetic yoke with an on/off switch and articulating pole legs for magnetic particle testing on welds and castings.",
     spec: "Compatible with wet and dry magnetic particle media",
     icon: "magneticParticle",
-    image: "/products/magnetic-yoke.png",
+    image: "/products/magnetic-yoke.webp",
   },
   {
     id: "pm50-yoke",
@@ -671,7 +671,7 @@ export const bestsellerProducts: Product[] = [
       "Permanent-magnet yoke with articulating pole shoes and carry handle, used for magnetic particle inspection where an electrical supply isn't available.",
     spec: "Compatible with wet and dry magnetic particle media",
     icon: "magneticParticle",
-    image: "/products/pm50-yoke.png",
+    image: "/products/pm50-yoke.webp",
   },
   {
     id: "gauss-meter",
@@ -681,7 +681,7 @@ export const bestsellerProducts: Product[] = [
       "Pocket-style gauss meter used to verify residual magnetic field strength on parts after magnetic particle testing and demagnetization.",
     spec: "Field-parallel pointer scale, 10 gauss range",
     icon: "magneticParticle",
-    image: "/products/gauss-meter.png",
+    image: "/products/gauss-meter.webp",
   },
   {
     id: "uv-lamp",
@@ -691,7 +691,7 @@ export const bestsellerProducts: Product[] = [
       "Handheld UV-A black light torch for fluorescent penetrant and fluorescent magnetic particle inspection.",
     spec: "Battery-powered, multi-LED array",
     icon: "penetrant",
-    image: "/products/uv-lamp.png",
+    image: "/products/uv-lamp.webp",
   },
   {
     id: "tr-probe",
@@ -722,7 +722,7 @@ export const bestsellerProducts: Product[] = [
       "Shielded, low-noise transducer cable with locking connectors for stable, drift-free readings in the field.",
     spec: "Compatibility confirmed against the instrument model, connector type and technical requirements.",
     icon: "transducer",
-    image: "/products/transducer-cable.png",
+    image: "/products/transducer-cable.webp",
   },
   {
     id: "weld-scanner",
@@ -733,7 +733,7 @@ export const bestsellerProducts: Product[] = [
     spec: "Manufactured according to applicable technical specifications and customer requirements.",
     deliveryNote: "Delivery schedules are confirmed based on design, quantity and material availability.",
     icon: "manufacturing",
-    image: "/products/weld-scanner.png",
+    image: "/products/weld-scanner.webp",
   },
   {
     id: "cleaning-bulb",
@@ -743,7 +743,7 @@ export const bestsellerProducts: Product[] = [
       "Squeeze-bulb applicator for couplant and surface cleaning ahead of probe contact.",
     spec: "Squeeze-bulb couplant applicator and surface cleaning tool",
     icon: "wedge",
-    image: "/products/cleaning-bulb.png",
+    image: "/products/cleaning-bulb.webp",
   },
   {
     id: "mini-tr-probe",
@@ -763,7 +763,7 @@ export const bestsellerProducts: Product[] = [
       "Knurled single-crystal contact probe for general-purpose ultrasonic thickness and flaw testing.",
     spec: "Compatibility confirmed against the instrument model, connector type and technical requirements.",
     icon: "probe",
-    image: "/products/single-element-probe.png",
+    image: "/products/single-element-probe.webp",
   },
   {
     id: "probe-membranes",
@@ -773,7 +773,7 @@ export const bestsellerProducts: Product[] = [
       "Set of couplant membranes and contact wedges in round and rectangular profiles, used with immersion and wheel-probe scanning setups.",
     spec: "Custom sizes available on request",
     icon: "transducer",
-    image: "/products/probe-membranes.png",
+    image: "/products/probe-membranes.webp",
   },
   {
     id: "pie-gauge",
@@ -783,7 +783,7 @@ export const bestsellerProducts: Product[] = [
       "Magnetic pie-field indicator used to check magnetic-field direction during magnetic particle inspection.",
     spec: "Part of the MPI accessory kit",
     icon: "magneticParticle",
-    image: "/products/pie-gauge.png",
+    image: "/products/pie-gauge.webp",
   },
   {
     id: "pwht-thermocouple",
@@ -793,7 +793,7 @@ export const bestsellerProducts: Product[] = [
       "K-type thermocouple wire spool used to monitor and control temperature during post weld heat treatment cycles.",
     spec: "K-type, supplied on spool",
     icon: "welding",
-    image: "/products/pwht-thermocouple.png",
+    image: "/products/pwht-thermocouple.webp",
   },
 ];
 

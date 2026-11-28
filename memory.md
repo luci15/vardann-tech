@@ -544,3 +544,9 @@ Replacement". Done, with these outcomes worth remembering:
 - Security: no `shadcn` npm dependency (its CLI deps caused ~72 audit findings); its CSS is vendored in `src/app/shadcn-tailwind.css`. `next` pinned at 16.4.6 (16.0-16.4.4 critical). Keep `npm audit` at 0.
 - Preloader: first load per session on any page + hard refresh of Home only (sessionStorage `vt_preloader_seen`, gate script in layout.tsx, constants in preloader-gate.ts - keep non-client). Don't re-add waiting on window `load`.
 - About hero globe: CSS glow + static orb fallback under WebGL `GlobalGlobe`; globe loop pauses offscreen. Built-in browser has no WebGL, test the real globe in Chrome.
+
+## Security / testing (2026-11-28)
+- Run `npm run build && npm run test:e2e` before pushing (Playwright on production build, port 3100). Expect 91 pass / 2 skip. Don't launch Chromium with swiftshader flags (flaky stalls).
+- Headers/CSP live in next.config.ts; API helpers in src/lib/api-security.ts. `/api/catalogue-lead` has no GET on purpose.
+- Product photos are WebP (`public/products/*.webp`); add new photos as WebP/JPEG <=1536px (<300KB). Page-weight budgets in e2e/perf.spec.ts.
+- Globe skips WebGL on software renderers and shows the CSS orb. Unused files with lint errors: DottedWorldMap, HalfGlobe, cobe-globe-cdn(+textureGenerator).

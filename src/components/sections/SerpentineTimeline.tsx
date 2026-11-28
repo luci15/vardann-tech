@@ -6,6 +6,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  type MotionValue,
 } from "framer-motion";
 
 export type TimelineStep = {
@@ -325,7 +326,7 @@ function DesktopStepRow({
   circleX: number;
   circleY: number;
   isCircleLeft: boolean;
-  smoothProgress: any;
+  smoothProgress: MotionValue<number>;
   threshold: number;
 }) {
   // Frame-by-frame scale and opacity transforms

@@ -118,13 +118,6 @@ export default function BrochureFloatingButton() {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Listen for global open requests from other buttons on the site
-  useEffect(() => {
-    const handleGlobalOpen = () => handleOpen();
-    window.addEventListener("open-brochure-modal", handleGlobalOpen);
-    return () => window.removeEventListener("open-brochure-modal", handleGlobalOpen);
-  }, []);
-
   // Filter countries for search input
   const filteredCountries = COUNTRY_CODES.filter((c) =>
     c.name.toLowerCase().includes(countrySearch.toLowerCase()) ||
@@ -197,6 +190,16 @@ export default function BrochureFloatingButton() {
     setIsCountryDropdownOpen(false);
     setError("");
   };
+
+  // Listen for global open requests from other buttons on the site.
+  // Declared after handleOpen so the handler is initialised before use.
+  useEffect(() => {
+    const handleGlobalOpen = () => handleOpen();
+    window.addEventListener("open-brochure-modal", handleGlobalOpen);
+    return () => window.removeEventListener("open-brochure-modal", handleGlobalOpen);
+    // handleOpen only calls stable state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // When user clicks cross (X) or backdrop
   const handleCrossClick = () => {

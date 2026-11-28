@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 import { company } from "@/lib/content";
@@ -21,6 +21,19 @@ export default function AboutHero() {
   // hero never shows an empty right-hand side.
   const [globeReady, setGlobeReady] = useState(false);
   const handleGlobeReady = useCallback(() => setGlobeReady(true), []);
+  // Start the WebGL globe only once the browser is idle, after the hero text
+  // and glow have painted. Booting Three.js (shader compile, texture upload)
+  // synchronously during hydration is what blocked the main thread on load.
+  const [mountGlobe, setMountGlobe] = useState(false);
+  useEffect(() => {
+    const start = () => setMountGlobe(true);
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(start, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(start, 400);
+    return () => window.clearTimeout(id);
+  }, []);
 
   return (
     <section className="relative overflow-hidden pt-16 pb-14 sm:pt-20 sm:pb-20">
@@ -69,11 +82,11 @@ export default function AboutHero() {
               isn't available; fades out once the live globe is ready. */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-[9%] rounded-full shadow-[0_0_60px_rgba(0,87,164,0.35),inset_-22px_-26px_60px_rgba(15,35,60,0.45)] transition-opacity duration-700 [background-image:radial-gradient(circle_at_32%_28%,rgba(255,255,255,0.55),transparent_42%),url('/earth-vector-countries.png')] [background-color:#eaedf2] [background-position:0_0,64%_50%] [background-size:100%_100%,230%_auto] ${
+            className={`pointer-events-none absolute inset-[9%] rounded-full shadow-[0_0_60px_rgba(0,87,164,0.35),inset_-22px_-26px_60px_rgba(15,35,60,0.45)] transition-opacity duration-700 [background-image:radial-gradient(circle_at_32%_28%,rgba(255,255,255,0.55),transparent_42%),url('/earth-vector-countries-2k.png')] [background-color:#eaedf2] [background-position:0_0,64%_50%] [background-size:100%_100%,230%_auto] ${
               globeReady ? "opacity-0" : "opacity-100"
             }`}
           />
-          <GlobalGlobe onReady={handleGlobeReady} />
+          {mountGlobe && <GlobalGlobe onReady={handleGlobeReady} />}
         </motion.div>
       </div>
     </section>

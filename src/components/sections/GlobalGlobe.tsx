@@ -63,7 +63,7 @@ function isWebGLAvailable(): boolean {
       window.WebGLRenderingContext &&
       (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
     );
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -97,6 +97,16 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
       // visible gain on a globe this size.
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      // Software-rendered WebGL (SwiftShader / llvmpipe / "Basic Render"
+      // — what browsers fall back to without a usable GPU) runs this scene at
+      // a few fps and freezes the page. Keep the static glowing orb instead.
+      const gl = renderer.getContext();
+      const dbgInfo = gl.getExtension("WEBGL_debug_renderer_info");
+      const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : "";
+      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName)) {
+        renderer.dispose();
+        return;
+      }
       containerEl.appendChild(renderer.domElement);
       onReady?.();
     } catch (e) {
@@ -152,7 +162,7 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
 
     if (!cachedEarthTexture) {
       const textureLoader = new THREE.TextureLoader();
-      textureLoader.load("/earth-vector-countries.png", (tex) => {
+      textureLoader.load("/earth-vector-countries-2k.png", (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         cachedEarthTexture = tex;
         earthMat.map = tex;
@@ -208,6 +218,8 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
     labelsLayer.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:visible;";
     containerEl.appendChild(labelsLayer);
 
+    // Heterogeneous scene bookkeeping objects; typing them adds nothing here.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const markersList: any[] = [];
     const raycastTargets: THREE.Mesh[] = [];
 
@@ -339,6 +351,8 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
     // 4. Connection Arcs (India -> Destinations)
     const arcsGroup = new THREE.Group();
     globeGroup.add(arcsGroup);
+    // Heterogeneous scene bookkeeping objects; typing them adds nothing here.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const arcsList: any[] = [];
 
     const startPos = latLongToVector3(ORIGIN_COUNTRY.lat, ORIGIN_COUNTRY.lon, radius, 0.03);
@@ -438,11 +452,39 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
     let animId = 0;
     const worldPosScratch = new THREE.Vector3();
 
+    // Adaptive quality. On slow GPUs / software rendering the globe used to
+    // hog the page. Every 30 frames, if most were slow: first drop to 1x
+    // pixel ratio, then cap the loop at ~20fps. Rotation is time-based
+    // (controls.update(delta)) so it keeps its speed at any frame rate.
+    let qualityLevel = 0;
+    let sampledFrames = 0;
+    let slowFrames = 0;
+    let lastRenderAt = 0;
+
     function animate() {
       animId = requestAnimationFrame(animate);
+      const nowMs = performance.now();
+      if (qualityLevel >= 2 && nowMs - lastRenderAt < 48) return;
+      lastRenderAt = nowMs;
       const delta = clock.getDelta();
 
-      controls.update();
+      if (qualityLevel < 2) {
+        sampledFrames++;
+        if (delta > 0.045) slowFrames++;
+        if (sampledFrames >= 30) {
+          if (slowFrames > 18) {
+            qualityLevel++;
+            if (qualityLevel === 1) {
+              renderer.setPixelRatio(1);
+              renderer.setSize(containerEl!.clientWidth, containerEl!.clientHeight || containerEl!.clientWidth);
+            }
+          }
+          sampledFrames = 0;
+          slowFrames = 0;
+        }
+      }
+
+      controls.update(delta);
 
       const rect = containerEl!.getBoundingClientRect();
       const camDir = camera.position.clone().normalize();
@@ -547,9 +589,9 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
             // Brand blue through most of the tail, flashing toward white
             // right at the head for the "pop".
             const blueMix = Math.min(1, intensity * 1.3);
-            let gr = 0.03 + (0.0 - 0.03) * blueMix;
-            let gg = 0.08 + (0.341 - 0.08) * blueMix;
-            let gb = 0.15 + (0.643 - 0.15) * blueMix;
+            const gr = 0.03 + (0.0 - 0.03) * blueMix;
+            const gg = 0.08 + (0.341 - 0.08) * blueMix;
+            const gb = 0.15 + (0.643 - 0.15) * blueMix;
             const flash = Math.max(0, (intensity - 0.75) / 0.25);
             r = gr + (1 - gr) * flash;
             g = gg + (1 - gg) * flash;

@@ -1,0 +1,187 @@
+import { test, expect } from "@playwright/test";
+
+test.describe("preloader rules", () => {
+  test("first visit shows it; refresh of /contact hides it; refresh of / shows it", async ({ page }) => {
+    const html = page.locator("html");
+
+    await page.goto("/contact");
+    await expect(html).not.toHaveAttribute("data-skip-preloader", "");
+    // It auto-dismisses within ~0.6s, so don't assert it is still attached
+    // (racy); the server-rendered HTML proves it is part of the first load.
+    await expect(page.locator(".preloader-root")).toBeHidden({ timeout: 3000 });
+
+    await page.reload();
+    await expect(html).toHaveAttribute("data-skip-preloader", "");
+    await expect(page.locator(".preloader-root")).toBeHidden();
+
+    await page.goto("/");
+    await expect(html).not.toHaveAttribute("data-skip-preloader", "");
+    await page.reload();
+    await expect(html).not.toHaveAttribute("data-skip-preloader", "");
+  });
+
+  test("first-visit HTML includes the preloader and the gate script", async ({ request }) => {
+    const html = await (await request.get("/contact")).text();
+    expect(html).toContain("preloader-root");
+    expect(html).toContain("vt_preloader_seen");
+  });
+
+  test("preloader never blocks the page for long (<1.5s)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".preloader-root")).toBeHidden({ timeout: 1500 });
+  });
+});
+
+test.describe("navigation", () => {
+  test("header links navigate (desktop) / menu works (mobile)", async ({ page, isMobile }) => {
+    await page.goto("/");
+    const scope = page.locator("header");
+    if (isMobile) {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await expect(page.getByRole("button", { name: "Close menu" })).toBeVisible();
+    }
+    await scope.getByRole("link", { name: /^products$/i }).first().click();
+    await expect(page).toHaveURL(/\/products$/);
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    await scope.getByRole("link", { name: /^contact us$/i }).first().click();
+    await expect(page).toHaveURL(/\/contact$/);
+  });
+
+  test("footer renders with legal links", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.locator("footer");
+    await expect(footer.getByRole("link", { name: /privacy/i }).first()).toBeVisible();
+    await expect(footer.getByRole("link", { name: /terms/i }).first()).toBeVisible();
+  });
+});
+
+test.describe("contact form", () => {
+  test("client-side validation blocks an empty submit", async ({ page }) => {
+    let posted = false;
+    await page.route("**/api/contact", (r) => {
+      posted = true;
+      return r.fulfill({ status: 200, json: { ok: true } });
+    });
+    await page.goto("/contact");
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.locator("form").getByText(/required|valid|accept/i).first()).toBeVisible();
+    expect(posted).toBe(false);
+  });
+
+  test("honeypot field is invisible to people", async ({ page }) => {
+    await page.goto("/contact");
+    const hp = page.locator("#contact-website");
+    const visible = await hp.isVisible();
+    const box = await hp.boundingBox();
+    expect(!visible || !box || box.width < 2 || box.x < -500 || box.y < -500).toBe(true);
+    expect(await hp.getAttribute("tabindex")).toBe("-1");
+  });
+
+  test("valid submit posts expected payload and shows success", async ({ page }) => {
+    let payload: Record<string, unknown> = {};
+    await page.route("**/api/contact", async (r) => {
+      payload = r.request().postDataJSON();
+      await r.fulfill({ status: 200, json: { ok: true } });
+    });
+    await page.goto("/contact");
+    await page.locator("#contact-name").fill("Test User");
+    await page.locator("#contact-email").fill("test@example.com");
+    await page.locator("#contact-company").fill("ACME");
+    await page.locator("#contact-message").fill("Need NDT inspection.");
+    await page.locator("#contact-consent").check();
+    await page.waitForTimeout(2700); // anti-bot minimum fill time
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.getByText("Message sent.")).toBeVisible();
+    expect(payload).toMatchObject({ name: "Test User", email: "test@example.com", consent: true, website: "" });
+  });
+
+  test("server 503 falls back gracefully (no crash, no false success)", async ({ page }) => {
+    await page.route("**/api/contact", (r) =>
+      r.fulfill({ status: 503, json: { error: "Email delivery is not configured.", fallback: true } }),
+    );
+    await page.goto("/contact");
+    await page.locator("#contact-name").fill("Test User");
+    await page.locator("#contact-email").fill("test@example.com");
+    await page.locator("#contact-message").fill("Hello there.");
+    await page.locator("#contact-consent").check();
+    await page.waitForTimeout(2700);
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.locator('[role="alert"]').first()).toBeVisible();
+    await expect(page.getByText("Message sent.")).toHaveCount(0);
+  });
+});
+
+test.describe("brochure modal", () => {
+  test("opens and submits a lead", async ({ page }) => {
+    let body: Record<string, string> = {};
+    await page.route("**/api/catalogue-lead", async (r) => {
+      body = r.request().postDataJSON();
+      await r.fulfill({ status: 200, json: { success: true } });
+    });
+    await page.goto("/about");
+    await page.getByRole("button", { name: "Download Company Brochure" }).click();
+    await expect(page.getByText("Download Official Brochure")).toBeVisible();
+
+    await page.getByPlaceholder("e.g. Rahul Sharma").fill("Rahul Sharma");
+    await page.getByPlaceholder("e.g. name@gmail.com").fill("rahul@example.com");
+    await page.getByPlaceholder("98765 43210").fill("98765 43210");
+    await page.getByPlaceholder("e.g. Acme Engineering Services").fill("Acme");
+    const consent = page.locator('input[type="checkbox"]').first();
+    if (await consent.count()) await consent.check();
+    await page.getByRole("button", { name: /Next & Download Brochure/ }).click();
+    await expect.poll(() => body.email).toBe("rahul@example.com");
+    expect(body.phone).toMatch(/98765 43210$/);
+  });
+});
+
+test.describe("About hero globe", () => {
+  test("glow + orb are visible immediately; software-WebGL falls back to the orb; no errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/about");
+    await expect(page.locator("h1")).toContainText("Company");
+
+    const glow = page.locator('[class*="radial-gradient(circle_at_50%_50%"]');
+    const orb = page.locator('[class*="earth-vector-countries-2k.png"]');
+    await expect(glow).toBeAttached();
+    await expect(orb).toBeAttached();
+
+    // Give the idle-mounted globe time to decide. In this (software-GL) test
+    // browser it must NOT start; with a real GPU a canvas appears instead and
+    // the orb fades out. Either way the right-hand side is never empty.
+    await page.waitForTimeout(2500);
+    const canvases = await page.locator("canvas").count();
+    if (canvases === 0) {
+      await expect(orb).toHaveCSS("opacity", "1");
+    } else {
+      await expect(orb).toHaveCSS("opacity", "0", { timeout: 5000 });
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("globe render loop pauses when scrolled offscreen (needs a GPU-backed WebGL)", async ({ page }) => {
+    await page.goto("/about");
+    await page.waitForTimeout(2500);
+    test.skip((await page.locator("canvas").count()) === 0, "no hardware WebGL in this environment");
+    const counts = await page.evaluate(async () => {
+      let frames = 0;
+      const orig = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => {
+        frames++;
+        return orig(cb);
+      };
+      const sample = () =>
+        new Promise<number>((res) => {
+          frames = 0;
+          setTimeout(() => res(frames), 2000);
+        });
+      const visible = await sample();
+      window.scrollTo(0, document.body.scrollHeight);
+      await new Promise((r) => setTimeout(r, 400));
+      const hidden = await sample();
+      return { visible, hidden };
+    });
+    test.skip(counts.visible < 5, `render loop starved (visible=${counts.visible})`);
+    expect(counts.hidden).toBeLessThan(counts.visible);
+  });
+});

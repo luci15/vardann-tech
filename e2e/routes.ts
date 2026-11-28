@@ -1,0 +1,15 @@
+export const ROUTES = [
+  "/",
+  "/about",
+  "/services",
+  "/services/advanced-ndt",
+  "/services/conventional-ndt",
+  "/services/manufacturing",
+  "/services/metallography-material-analysis",
+  "/services/specialized-inspection",
+  "/services/training-certification",
+  "/products",
+  "/contact",
+  "/privacy-policy",
+  "/terms-and-conditions",
+];

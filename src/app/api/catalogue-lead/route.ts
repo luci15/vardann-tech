@@ -1,99 +1,113 @@
 import { NextResponse } from "next/server";
+import {
+  createRateLimiter,
+  getClientIp,
+  neutralizeSheetFormula,
+  readJsonLimited,
+  str,
+  stripControlChars,
+} from "@/lib/api-security";
 
-export async function GET() {
-  const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL;
-  if (!webhookUrl || webhookUrl.trim() === "") {
-    return NextResponse.json({
-      configured: false,
-      message: "GOOGLE_SHEET_WEBHOOK_URL is not configured.",
-    });
-  }
+// NOTE: there is deliberately no GET handler. It used to call the Google Apps
+// Script webhook and echo its status/response body to anyone, which disclosed
+// internal configuration and let anyone make the server hit the webhook.
 
-  try {
-    const res = await fetch(webhookUrl.trim(), {
-      method: "GET",
-      redirect: "follow",
-    });
+const isRateLimited = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  maxPerKey: 5,
+  maxGlobal: 100,
+});
 
-    const text = await res.text();
-    return NextResponse.json({
-      configured: true,
-      status: res.status,
-      online: res.ok,
-      response: text.slice(0, 200),
-    });
-  } catch (error: any) {
-    return NextResponse.json({
-      configured: true,
-      error: error.message || String(error),
-    });
-  }
-}
+const MAX_BODY_BYTES = 4 * 1024;
+const MAX_LEN = { name: 120, email: 200, phone: 40, company: 160 };
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { name, email, phone, company } = body;
+    if (isRateLimited(getClientIp(request))) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        { status: 429 },
+      );
+    }
 
-    // Basic validation
+    const body = await readJsonLimited(request, MAX_BODY_BYTES);
+    if (!body) {
+      return NextResponse.json({ error: "Malformed request." }, { status: 400 });
+    }
+
+    // Honeypot-free endpoint: type-check every field (a non-string used to
+    // throw on .trim() and surface as a 500).
+    const name = stripControlChars(str(body.name));
+    const email = str(body.email);
+    const phone = stripControlChars(str(body.phone));
+    const company = stripControlChars(str(body.company));
+
     if (!name || !email || !phone) {
       return NextResponse.json(
         { error: "Name, email, and phone number are required." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
+    if (
+      name.length > MAX_LEN.name ||
+      email.length > MAX_LEN.email ||
+      phone.length > MAX_LEN.phone ||
+      company.length > MAX_LEN.company
+    ) {
+      return NextResponse.json({ error: "One or more fields are too long." }, { status: 400 });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         { error: "Please provide a valid email address." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Leading "+" (like +91) causes Google Sheets to treat phone numbers as formulas,
-    // which throws a "#ERROR!" (Formula parse error) unless the column/cell is formatted
-    // as Plain Text or handled as text.
-    const cleanPhone = phone.trim();
+    if (!/^[0-9+()\-.\s]{5,40}$/.test(phone)) {
+      return NextResponse.json(
+        { error: "Please provide a valid phone number." },
+        { status: 400 },
+      );
+    }
 
-    const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL;
+    const webhookUrl = process.env.GOOGLE_SHEET_WEBHOOK_URL?.trim();
     let sheetSynced = false;
 
-    if (webhookUrl && webhookUrl.trim() !== "") {
+    if (webhookUrl) {
       try {
-        // Google Apps Script requires follow redirects
-        const res = await fetch(webhookUrl.trim(), {
+        // Google Apps Script requires following redirects.
+        const res = await fetch(webhookUrl, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
+          // Name/email/company are appended as raw cells, so neutralise
+          // leading = + - @ (formula injection). Phone is excluded on purpose:
+          // a leading "+" is legitimate and the Apps Script stores that column
+          // as plain text (see google-apps-script.js).
           body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            phone: cleanPhone,
-            company: (company || "").trim(),
+            name: neutralizeSheetFormula(name),
+            email: neutralizeSheetFormula(email),
+            phone,
+            company: neutralizeSheetFormula(company),
           }),
           redirect: "follow",
+          signal: AbortSignal.timeout(10_000),
         });
 
         const resText = await res.text();
         if (!res.ok || resText.includes("Script function not found")) {
-          console.error(
-            "Google Apps Script webhook error or missing doPost:",
-            resText.slice(0, 300)
-          );
+          console.error("Google Apps Script webhook error:", res.status, resText.slice(0, 300));
         } else {
           sheetSynced = true;
-          console.log("Catalogue lead successfully sent to Google Sheet.");
         }
       } catch (err) {
         console.error("Failed to forward lead to Google Sheet webhook:", err);
       }
     } else {
-      console.warn(
-        "GOOGLE_SHEET_WEBHOOK_URL not configured. Lead recorded locally in server logs:",
-        { name, email, phone: cleanPhone, company }
-      );
+      // No webhook configured: the server log is the only record. Log that a
+      // lead arrived but not the visitor's personal details.
+      console.warn("GOOGLE_SHEET_WEBHOOK_URL not configured; catalogue lead not stored.");
     }
 
     return NextResponse.json({
@@ -103,9 +117,6 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Error processing catalogue lead:", error);
-    return NextResponse.json(
-      { error: "Internal server error." },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Internal server error." }, { status: 500 });
   }
 }

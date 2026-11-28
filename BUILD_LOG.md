@@ -100,3 +100,21 @@
 - Navbar: removed `backdrop-blur-xl` on the 95%-opaque pill (repaints on every scroll frame, no visible effect).
 - Verified locally: first visit shows overlay; refresh on /about hides it; refresh on / shows it. WebGL itself could not be tested (in-app browser has no WebGL), only the fallback orb.
 - Pre-existing lint errors not touched: StatsGrid.tsx (setState in effect), BrochureFloatingButton.tsx (handleOpen before declaration), GlobalGlobe.tsx (any/prefer-const).
+
+## 2026-11-28 - Security hardening, Playwright suite, image weight, globe fallback
+**Security**
+- Added security headers + CSP in `next.config.ts` (CSP default-src 'self', no unsafe-eval in prod, frame-ancestors none, object-src none; nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy, COOP, HSTS in prod); `poweredByHeader: false`.
+- `src/lib/api-security.ts`: shared rate limiter (per-IP + global ceiling, size-capped map), body-size cap (`readJsonLimited`), control-char stripping, spreadsheet-formula neutraliser.
+- `/api/contact`: global rate ceiling (X-Forwarded-For is forgeable), 16KB body cap, CR/LF stripped from name (email subject).
+- `/api/catalogue-lead`: REMOVED the GET handler (leaked webhook status/body to anyone); added rate limit, 4KB cap, type/length/phone validation (non-strings used to 500), formula-injection guard for Sheet cells, 10s webhook timeout, no PII in logs.
+- `target="_blank"` privacy link in ContactForm got `rel="noopener noreferrer"`.
+- Stray `public/.next/` (old build cache) was publicly downloadable locally (`/.next/BUILD_ID` -> 200); deleted from disk (already untracked; in git history of d1125b1).
+- No secrets found in tracked files or history; `.env.local` is gitignored and was never committed. `npm audit`: 0 vulnerabilities (incl. Playwright dev dep).
+**Tests** (`npm run test:e2e`, Playwright, desktop + mobile, runs the production build on port 3100): 13 routes load clean (no console/CSP errors, 1 h1, no horizontal overflow, alt text, noopener), 308 redirect, 404, security headers, sensitive-file probes, XSS probes, CSP enforcement, API validation/rate-limit/oversize/type-confusion/honeypot, contact + brochure forms, preloader rules, nav, About globe fallback, page-weight budgets. Result: 91 passed, 2 skipped (globe render-loop test needs hardware WebGL).
+**Performance**
+- Product photos: 41 PNGs (53.8MB) -> WebP (4.5MB), same dimensions; `content.ts` refs updated; PNGs deleted (recoverable from git). `/products` dir 57MB -> 7.7MB.
+- Globe texture 4096x2048 -> 2048x1024 palette PNG (`earth-vector-countries-2k.png`, 75KB).
+- 7-day cache headers for /products, /services, /earth-*; image optimiser cache TTL 30 days.
+- Globe: not started on software-rendered WebGL (SwiftShader/llvmpipe) — shows the glowing orb instead; mounts on idle; adaptive quality; pauses offscreen.
+- Lint: fixed active-file errors (ContactForm, FlatWorldMap, SerpentineTimeline, StatsGrid, BrochureFloatingButton, GlobalGlobe). Remaining 7 errors are only in UNUSED files (DottedWorldMap, HalfGlobe, cobe-globe-cdn) - candidates for deletion.
+**Test-env lesson:** launching Playwright Chromium with `--use-angle=swiftshader` caused random 15-50s stalls (software GPU startup); plain Chromium is stable. Don't add those flags back.
