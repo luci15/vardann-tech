@@ -549,6 +549,6 @@ Replacement". Done, with these outcomes worth remembering:
 - Run `npm run build && npm run test:e2e` before pushing (Playwright on production build, port 3100). Expect 91 pass / 2 skip. Don't launch Chromium with swiftshader flags (flaky stalls).
 - Headers/CSP live in next.config.ts; API helpers in src/lib/api-security.ts. `/api/catalogue-lead` has no GET on purpose.
 - Product photos are WebP (`public/products/*.webp`); add new photos as WebP/JPEG <=1536px (<300KB). Page-weight budgets in e2e/perf.spec.ts.
-- Globe skips WebGL on software renderers and shows the CSS orb. Unused files with lint errors: DottedWorldMap, HalfGlobe, cobe-globe-cdn(+textureGenerator).
+- Globe NEVER refuses software WebGL anymore: software/low-core devices get a light mode (0.6 pixel ratio, no AA, fewer polygons, ~20fps, Lambert-free but cheaper) - the user's device was being shown only the static orb. `data-globe-mode` on the mount div = full | low-power | software. Unused files with lint errors: DottedWorldMap, HalfGlobe, cobe-globe-cdn(+textureGenerator).
 - Cache rules (next.config.ts): NEVER use `/dir/:path*` header sources for assets - they also match the pages at `/dir`. Pages = max-age=0 must-revalidate (CDN-safe), /_next/static immutable, assets by file extension, /api no-store. Tested in e2e/security.spec.ts.
 - Timeline: phones (<768px) use MobileTimeline list; md+ uses serpentine SVG. The globe needs real GPU to verify: use Playwright `chromium.launch({ channel: "chrome" })`.

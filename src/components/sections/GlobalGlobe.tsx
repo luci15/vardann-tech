@@ -88,25 +88,39 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
     camera.position.set(0, 3, 15.5);
 
+    // Work out how capable this device is BEFORE building the scene. Software
+    // WebGL (SwiftShader / llvmpipe / "Basic Render" - what browsers use with
+    // no usable GPU) and low-core machines get a lighter version of the SAME
+    // globe (smaller canvas, no antialiasing, fewer polygons, capped fps) so it
+    // still turns and shows its markers instead of being replaced by a picture.
+    const probeCanvas = document.createElement("canvas");
+    const probeGl = (probeCanvas.getContext("webgl") ||
+      probeCanvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
+    const probeInfo = probeGl?.getExtension("WEBGL_debug_renderer_info");
+    const gpuName =
+      probeGl && probeInfo ? String(probeGl.getParameter(probeInfo.UNMASKED_RENDERER_WEBGL)) : "";
+    probeGl?.getExtension("WEBGL_lose_context")?.loseContext();
+    const isSoftware = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName);
+    const lowPower = isSoftware || (navigator.hardwareConcurrency ?? 8) <= 2;
+    containerEl.dataset.globeMode = isSoftware ? "software" : lowPower ? "low-power" : "full";
+    console.info("[globe] mode:", containerEl.dataset.globeMode, "| gpu:", gpuName || "unknown");
+
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({
+        antialias: !lowPower,
+        alpha: true,
+        powerPreference: isSoftware ? "default" : "high-performance",
+      });
       renderer.setClearColor(0x000000, 0);
       renderer.setSize(width, height);
-      // 1.5 cap: a 2x canvas is 78% more pixels to shade every frame for no
-      // visible gain on a globe this size.
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      // Pixel ratio: cap at 1.5 normally (2x is 78% more pixels for no visible
+      // gain); software rendering is fill-rate bound, so render small and let
+      // CSS scale the canvas up.
+      renderer.setPixelRatio(
+        isSoftware ? 0.6 : lowPower ? 1 : Math.min(window.devicePixelRatio || 1, 1.5),
+      );
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      // Software-rendered WebGL (SwiftShader / llvmpipe / "Basic Render"
-      // — what browsers fall back to without a usable GPU) runs this scene at
-      // a few fps and freezes the page. Keep the static glowing orb instead.
-      const gl = renderer.getContext();
-      const dbgInfo = gl.getExtension("WEBGL_debug_renderer_info");
-      const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : "";
-      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName)) {
-        renderer.dispose();
-        return;
-      }
       containerEl.appendChild(renderer.domElement);
       onReady?.();
     } catch (e) {
@@ -152,7 +166,8 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
 
     // 2. Globe Mesh with 4K Real Country Vector Outlines Texture
     const radius = 5;
-    const earthGeo = new THREE.SphereGeometry(radius, 48, 48);
+    const segs = isSoftware ? 24 : lowPower ? 32 : 48;
+    const earthGeo = new THREE.SphereGeometry(radius, segs, segs);
     const fallbackTex = cachedEarthTexture || createNeutralOceanTexture();
     const earthMat = new THREE.MeshStandardMaterial({
       map: fallbackTex,
@@ -174,7 +189,7 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
     globeGroup.add(earthMesh);
 
     // Atmosphere Glow
-    const atmosphereGeo = new THREE.SphereGeometry(radius * 1.09, 32, 32);
+    const atmosphereGeo = new THREE.SphereGeometry(radius * 1.09, Math.round(segs * 0.67), Math.round(segs * 0.67));
     const atmosphereMat = new THREE.ShaderMaterial({
       vertexShader: `
         varying vec3 vNormal;
@@ -233,7 +248,7 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
 
       // Core Sun Dot Mesh
       const dotMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(country.isOrigin ? 0.12 : 0.09, 16, 16),
+        new THREE.SphereGeometry(country.isOrigin ? 0.12 : 0.09, isSoftware ? 8 : 16, isSoftware ? 8 : 16),
         new THREE.MeshStandardMaterial({
           color,
           emissive: color,
@@ -270,7 +285,7 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
 
       // Pulsing Sun Ring
       const ringMesh = new THREE.Mesh(
-        new THREE.RingGeometry(0.08, 0.18, 32),
+        new THREE.RingGeometry(0.08, 0.18, isSoftware ? 16 : 32),
         new THREE.MeshBasicMaterial({
           color,
           side: THREE.DoubleSide,
@@ -456,7 +471,7 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
     // hog the page. Every 30 frames, if most were slow: first drop to 1x
     // pixel ratio, then cap the loop at ~20fps. Rotation is time-based
     // (controls.update(delta)) so it keeps its speed at any frame rate.
-    let qualityLevel = 0;
+    let qualityLevel = isSoftware ? 2 : 0;
     let sampledFrames = 0;
     let slowFrames = 0;
     let lastRenderAt = 0;

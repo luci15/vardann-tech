@@ -135,7 +135,7 @@ test.describe("brochure modal", () => {
 });
 
 test.describe("About hero globe", () => {
-  test("glow + orb are visible immediately; software-WebGL falls back to the orb; no errors", async ({ page }) => {
+  test("glow + orb are visible immediately; the live globe takes over (also on software WebGL); no errors", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/about");
@@ -159,7 +159,7 @@ test.describe("About hero globe", () => {
     expect(errors).toEqual([]);
   });
 
-  test("globe render loop pauses when scrolled offscreen (needs a GPU-backed WebGL)", async ({ page }) => {
+  test("globe render loop pauses when scrolled offscreen ", async ({ page }) => {
     await page.goto("/about");
     await page.waitForTimeout(2500);
     test.skip((await page.locator("canvas").count()) === 0, "no hardware WebGL in this environment");

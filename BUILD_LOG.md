@@ -126,3 +126,9 @@
 - Verified locally with real-GPU Chrome (Intel UHD, channel:"chrome"): globe canvas mounts and rotates, 13 country chips visible, tap navigation works on Pixel 7 / iPhone 14 / iPad portrait+landscape. Software-GL (SwiftShader) intentionally shows the static orb.
 - Tests: 82 passed, 2 skipped (security, perf, pages, ui specs). New: timeline layout test (no overlap, no overflow on phones; serpentine on md+), cache rules test.
 - LIVE SITE: at the time of writing https://obliging-red-tiger-27.hostingersite.com resets every connection (curl: Recv failure: Connection was reset) -> Node app not running on Hostinger. Needs Hostinger runtime logs; cannot be diagnosed from the repo. Not pushed yet.
+
+## 2026-11-28 - Globe static on user's device: root cause + fix
+- Root cause: my earlier change refused to start WebGL when the renderer string looked like software (SwiftShader/llvmpipe/Basic Render) and showed the static CSS orb instead. A slow/no-GPU device (which is what made the site feel slow) therefore only ever got a non-rotating picture with no markers.
+- Fix (`GlobalGlobe.tsx`): probe the GPU first; software or <=2-core devices get a LIGHT version of the same globe - antialias off, pixel ratio 0.6 (software) / 1 (low-power), 24/32 sphere segments, fewer marker polygons, loop capped ~20fps from the start. `data-globe-mode` + `console.info("[globe] mode ...")` added for diagnosis.
+- Measured under SwiftShader (headless): globe appears in ~5s, rotates, 12 markers visible, page 60fps, longest main-thread block 2.1s once (was 13s block / 7fps). Real GPU Chrome: unchanged (rotating, 13 markers). 72 e2e passed incl. globe-loop test.
+- If it is STILL static on the user's device: open DevTools console and look for `[globe] mode:`; no line = JS not running (stale cached HTML / chunk 404 - see cache fix above) or WebGL fully disabled.
