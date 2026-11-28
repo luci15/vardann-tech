@@ -541,3 +541,4 @@ Replacement". Done, with these outcomes worth remembering:
 - Regenerate upload zip: stage source (exclude node_modules, .next, .git, .env.local, public/.next, source-photos, originals) then `tar.exe -a -c -f vardann-tech-hostinger.zip -C <stage> <top-level names>`. Never use PowerShell `Compress-Archive`/.NET `CreateFromDirectory` (backslash paths break on Linux).
 - `public/.next/` is a stray build cache - keep it out of git/zip.
 - Hostinger build must use webpack: Turbopack panics there (PostCSS process spawn fails). `package.json` build = `next build --webpack`, `next.config.ts` experimental.cpus = 1. If webpack build is OOM-killed, next step is building locally / VPS.
+- Security: no `shadcn` npm dependency (its CLI deps caused ~72 audit findings); its CSS is vendored in `src/app/shadcn-tailwind.css`. `next` pinned at 16.4.6 (16.0-16.4.4 critical). Keep `npm audit` at 0.

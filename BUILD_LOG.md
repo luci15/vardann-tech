@@ -83,3 +83,11 @@
 - Hostinger build failed: Turbopack panic 'Failed to write app endpoint /page ... globals.css ... creating new process ... node process exited' (PostCSS child process blocked by host limits; install OK, build died after ~2 min).
 - Fix: `build` script -> `next build --webpack`; `experimental.cpus: 1` in next.config.ts. Local build passes (18 routes, webpack, 1 worker). Not yet re-verified on Hostinger.
 - Rebuilt `vardann-tech-hostinger.zip` with the fix.
+
+## 2026-11-28 - Fixed all 78 reported vulnerabilities
+- Source: 72 of 78 came from the `shadcn` CLI (runtime dependency) pulling hono, @modelcontextprotocol/sdk, undici, systeminformation, proxy-addr, etc. App only used its CSS (`@import "shadcn/tailwind.css"`).
+- Fix: copied `node_modules/shadcn/dist/tailwind.css` to `src/app/shadcn-tailwind.css`, import now `./shadcn-tailwind.css`, `npm uninstall shadcn`. components.json left as is.
+- `npm audit fix` for the rest (zod, brace-expansion, source-map-js, etc.).
+- `next` + `eslint-config-next` 16.3.0 -> 16.4.6 (pinned exact; 16.0.0-16.4.4 had critical RCE advisories).
+- Result: `npm audit` = 0 vulnerabilities; `npm run build` (webpack) passes, 18 routes.
+- If you re-add shadcn components later, use `npx shadcn@latest add ...` (don't re-add it as a dependency).
