@@ -73,3 +73,26 @@ test("CSP blocks inline event handlers / foreign scripts injected into the page"
   expect(violations.join()).toContain("script-src");
   expect(violations.join()).toContain("img-src");
 });
+
+test.describe("cache rules (stale HTML after a redeploy kills hydration: dead menu/links, static globe)", () => {
+  test("HTML pages always revalidate; never long-cached", async ({ request }) => {
+    for (const url of ["/", "/about", "/products", "/services", "/services/advanced-ndt", "/contact"]) {
+      const cc = (await request.get(url)).headers()["cache-control"] ?? "";
+      expect(cc, url).toContain("max-age=0");
+      expect(cc, url).toContain("must-revalidate");
+      expect(cc, url).not.toMatch(/s-maxage=\d{4,}|max-age=[1-9]\d{2,}/);
+    }
+  });
+
+  test("hashed JS chunks stay immutable, image/PDF files are cached for a week, API is no-store", async ({ request }) => {
+    const html = await (await request.get("/about")).text();
+    const chunk = html.match(/\/_next\/static\/chunks\/[^"]+\.js/)?.[0];
+    expect(chunk).toBeTruthy();
+    expect((await request.get(chunk!)).headers()["cache-control"]).toContain("immutable");
+
+    for (const url of ["/products/calibration-tubes.webp", "/services/manufacturing-hero.jpg", "/earth-vector-countries-2k.png", "/vardann-tech-brochure.pdf"]) {
+      expect((await request.get(url)).headers()["cache-control"], url).toContain("max-age=604800");
+    }
+    expect((await request.get("/api/contact")).headers()["cache-control"]).toBe("no-store");
+  });
+});

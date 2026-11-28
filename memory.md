@@ -550,3 +550,5 @@ Replacement". Done, with these outcomes worth remembering:
 - Headers/CSP live in next.config.ts; API helpers in src/lib/api-security.ts. `/api/catalogue-lead` has no GET on purpose.
 - Product photos are WebP (`public/products/*.webp`); add new photos as WebP/JPEG <=1536px (<300KB). Page-weight budgets in e2e/perf.spec.ts.
 - Globe skips WebGL on software renderers and shows the CSS orb. Unused files with lint errors: DottedWorldMap, HalfGlobe, cobe-globe-cdn(+textureGenerator).
+- Cache rules (next.config.ts): NEVER use `/dir/:path*` header sources for assets - they also match the pages at `/dir`. Pages = max-age=0 must-revalidate (CDN-safe), /_next/static immutable, assets by file extension, /api no-store. Tested in e2e/security.spec.ts.
+- Timeline: phones (<768px) use MobileTimeline list; md+ uses serpentine SVG. The globe needs real GPU to verify: use Playwright `chromium.launch({ channel: "chrome" })`.

@@ -50,16 +50,31 @@ const nextConfig: NextConfig = {
     cpus: 1,
   },
   async headers() {
-    // Static images/textures change by filename (v3, -2k, ...), so a week of
-    // browser/CDN caching is safe and makes repeat visits instant.
+    // Long cache ONLY for real asset files, matched by extension. (An earlier
+    // `/products/:path*` rule also matched the /products and /services PAGES,
+    // so their HTML got cached for a week and kept pointing at JS chunks that a
+    // redeploy had already deleted -> dead menu/links and a static globe.)
+    // Image/texture files change by filename (v3, -2k, ...), so a week is safe.
     const assetCache = [
       { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
     ];
     return [
+      // HTML pages: always revalidate (cheap, ETag-based). Next's default for
+      // prerendered pages is `s-maxage=31536000`, which lets a CDN keep serving
+      // old HTML that references JS chunks a redeploy has deleted.
       { source: "/:path*", headers: securityHeaders },
-      { source: "/products/:path*", headers: assetCache },
-      { source: "/services/:path*", headers: assetCache },
-      { source: "/:file(earth-[^/]+)", headers: assetCache },
+      {
+        // Everything except Next's own hashed assets (/_next/*), which keep
+        // their immutable one-year cache.
+        source: "/((?!_next/).*)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
+      },
+      // API responses are per-request and must never be cached.
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+      {
+        source: "/:file(.+\\.(?:png|jpg|jpeg|webp|avif|svg|gif|ico|pdf))",
+        headers: assetCache,
+      },
     ];
   },
   async redirects() {

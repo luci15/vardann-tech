@@ -185,3 +185,42 @@ test.describe("About hero globe", () => {
     expect(counts.hidden).toBeLessThan(counts.visible);
   });
 });
+
+test.describe("About timeline layout", () => {
+  test("phones get the vertical list (no overlap); tablets/desktops get the serpentine road", async ({ page, viewport }) => {
+    await page.goto("/about");
+    const list = page.locator('ol[class~="md:hidden"]');
+    const road = page.locator('div[class*="aspect-[1000/1500]"]');
+    const phone = (viewport?.width ?? 1280) < 768;
+
+    if (phone) {
+      await list.scrollIntoViewIfNeeded();
+      await expect(list).toBeVisible();
+      await expect(road).toBeHidden();
+      // Scroll slowly so every step animates in, then check geometry.
+      for (let i = 0; i < 20; i++) {
+        await page.mouse.wheel(0, 150);
+        await page.waitForTimeout(80);
+      }
+      const items = list.locator("> li");
+      await expect(items).toHaveCount(4);
+      await expect(items.nth(3)).toHaveCSS("opacity", "1", { timeout: 5000 });
+      const boxes = await items.evaluateAll((els) =>
+        els.map((e) => {
+          const r = e.getBoundingClientRect();
+          return { top: r.top + scrollY, bottom: r.bottom + scrollY, left: r.left, right: r.right };
+        }),
+      );
+      for (let i = 1; i < boxes.length; i++) {
+        expect(boxes[i].top, `step ${i + 1} must start below step ${i}`).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
+      }
+      for (const b of boxes) expect(b.right, "step stays inside the viewport").toBeLessThanOrEqual((viewport?.width ?? 0) + 1);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(1);
+    } else {
+      await expect(list).toBeHidden();
+      await expect(road).toBeAttached();
+      await expect(road).toBeVisible();
+    }
+  });
+});
