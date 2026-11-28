@@ -62,7 +62,7 @@ export default function Navbar() {
           pill's z-auto loses to it and the backdrop paints over the whole
           nav bar whenever the menu is open — swallowing hover states and
           clicks on the logo and every nav link. */}
-      <div className="relative z-50 mx-auto flex max-w-6xl items-center justify-between rounded-full border border-vblue/10 bg-white/95 px-4 py-2 shadow-[0_1px_0_0_rgba(255,255,255,0.6)_inset,0_18px_40px_-14px_rgba(0,87,164,0.25),0_10px_25px_-10px_rgba(15,35,60,0.15)] backdrop-blur-xl sm:px-6 sm:py-2.5 lg:px-8">
+      <div className="relative z-50 mx-auto flex max-w-6xl items-center justify-between rounded-full border border-vblue/10 bg-white/95 px-4 py-2 shadow-[0_1px_0_0_rgba(255,255,255,0.6)_inset,0_18px_40px_-14px_rgba(0,87,164,0.25),0_10px_25px_-10px_rgba(15,35,60,0.15)] sm:px-6 sm:py-2.5 lg:px-8">
         <Link href="/" onClick={() => setOpen(false)}>
           <Logo variant="light" />
         </Link>

@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
+import { PRELOADER_SEEN_KEY } from "./preloader-gate";
 
-const FADE_MS = 600;
-const MIN_VISIBLE_MS = 900;
-// Hard ceiling: this overlay covers the entire page, so it must never be
-// able to outlive a slow/hanging resource. If `load` hasn't fired by now,
-// dismiss anyway.
-const MAX_VISIBLE_MS = 4000;
+const FADE_MS = 300;
+// Brief brand flash only. It used to wait for the window `load` event (every
+// image on the page) and for at least 900ms, which held a blank navy screen
+// over the site for 1-4s on every visit and made the whole site feel slow.
+// Content is server-rendered, so there is nothing to wait for.
+const VISIBLE_MS = 250;
 
 // Deliberately CSS transitions + a timeout-driven unmount rather than
 // Framer Motion's AnimatePresence: an exit animation's completion callback
@@ -20,26 +21,23 @@ export default function Preloader() {
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    let fadeTimer: ReturnType<typeof setTimeout>;
-    let unmountTimer: ReturnType<typeof setTimeout>;
+    let unmountTimer: ReturnType<typeof setTimeout> | undefined;
 
     const dismiss = () => {
       setFading(true);
       unmountTimer = setTimeout(() => setMounted(false), FADE_MS);
     };
 
-    const minTime = new Promise<void>((resolve) => setTimeout(resolve, MIN_VISIBLE_MS));
-    const pageLoaded =
-      document.readyState === "complete"
-        ? Promise.resolve()
-        : new Promise<void>((resolve) =>
-            window.addEventListener("load", () => resolve(), { once: true }),
-          );
-    const safetyNet = new Promise<void>((resolve) => setTimeout(resolve, MAX_VISIBLE_MS));
+    // Remember this session has seen the preloader. The inline script in
+    // layout.tsx reads this flag before first paint to hide the overlay on
+    // refreshes of any page except the home page.
+    try {
+      sessionStorage.setItem(PRELOADER_SEEN_KEY, "1");
+    } catch {
+      /* storage blocked — preloader just shows each time */
+    }
 
-    Promise.race([Promise.all([minTime, pageLoaded]).then(() => undefined), safetyNet]).then(() => {
-      fadeTimer = setTimeout(dismiss, 0);
-    });
+    const fadeTimer = setTimeout(dismiss, VISIBLE_MS);
 
     return () => {
       clearTimeout(fadeTimer);
@@ -53,11 +51,11 @@ export default function Preloader() {
     <div
       role="status"
       aria-label="Loading"
-      className={`fixed inset-0 z-[200] flex flex-col items-center justify-center bg-navy transition-opacity duration-[600ms] ease-out ${
+      className={`preloader-root fixed inset-0 z-[200] flex flex-col items-center justify-center bg-navy transition-opacity duration-300 ease-out ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className={`transition-all duration-700 ease-out ${fading ? "opacity-0" : "opacity-100"}`}>
+      <div className={`transition-all duration-300 ease-out ${fading ? "opacity-0" : "opacity-100"}`}>
         <Logo className="h-10 sm:h-12" />
       </div>
       <div className="mt-6 h-px w-40 overflow-hidden bg-white/10">

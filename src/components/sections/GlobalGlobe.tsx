@@ -68,7 +68,7 @@ function isWebGLAvailable(): boolean {
   }
 }
 
-export default function GlobalGlobe() {
+export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [hoveredCountry, setHoveredCountry] = useState<CountryData | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -93,9 +93,12 @@ export default function GlobalGlobe() {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
       renderer.setClearColor(0x000000, 0);
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      // 1.5 cap: a 2x canvas is 78% more pixels to shade every frame for no
+      // visible gain on a globe this size.
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       containerEl.appendChild(renderer.domElement);
+      onReady?.();
     } catch (e) {
       console.warn("WebGL initialization failed:", e);
       return;
@@ -139,7 +142,7 @@ export default function GlobalGlobe() {
 
     // 2. Globe Mesh with 4K Real Country Vector Outlines Texture
     const radius = 5;
-    const earthGeo = new THREE.SphereGeometry(radius, 64, 64);
+    const earthGeo = new THREE.SphereGeometry(radius, 48, 48);
     const fallbackTex = cachedEarthTexture || createNeutralOceanTexture();
     const earthMat = new THREE.MeshStandardMaterial({
       map: fallbackTex,
@@ -161,7 +164,7 @@ export default function GlobalGlobe() {
     globeGroup.add(earthMesh);
 
     // Atmosphere Glow
-    const atmosphereGeo = new THREE.SphereGeometry(radius * 1.09, 64, 64);
+    const atmosphereGeo = new THREE.SphereGeometry(radius * 1.09, 32, 32);
     const atmosphereMat = new THREE.ShaderMaterial({
       vertexShader: `
         varying vec3 vNormal;
@@ -432,7 +435,7 @@ export default function GlobalGlobe() {
 
     // 6. Animation Loop
     const clock = new THREE.Clock();
-    let animId: number;
+    let animId = 0;
     const worldPosScratch = new THREE.Vector3();
 
     function animate() {
@@ -594,9 +597,39 @@ export default function GlobalGlobe() {
       renderer.render(scene, camera);
     }
 
-    animate();
+    // Only render while the globe is on screen and the tab is visible —
+    // otherwise it kept burning GPU/CPU for the whole page lifetime, which is
+    // what made scrolling and every other animation on About feel sluggish.
+    let onScreen = true;
+    let tabVisible = !document.hidden;
+    const syncLoop = () => {
+      const shouldRun = onScreen && tabVisible;
+      if (shouldRun && !animId) {
+        clock.getDelta();
+        animate();
+      } else if (!shouldRun && animId) {
+        cancelAnimationFrame(animId);
+        animId = 0;
+      }
+    };
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        syncLoop();
+      },
+      { rootMargin: "100px" },
+    );
+    visibilityObserver.observe(containerEl);
+    const handleVisibility = () => {
+      tabVisible = !document.hidden;
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    syncLoop();
 
     return () => {
+      visibilityObserver.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibility);
       if (containerEl) {
         containerEl.removeEventListener("pointermove", handlePointerMove);
         if (renderer && containerEl.contains(renderer.domElement)) {
@@ -610,6 +643,7 @@ export default function GlobalGlobe() {
       if (animId) cancelAnimationFrame(animId);
       if (renderer) renderer.dispose();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

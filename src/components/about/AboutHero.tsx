@@ -1,12 +1,13 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 import { company } from "@/lib/content";
 
 const GlobalGlobe = dynamic(() => import("@/components/sections/GlobalGlobe"), {
   ssr: false,
-  loading: () => <div className="h-full w-full bg-transparent" />,
+  loading: () => null,
 });
 
 // Distinct from the shared PageHeader used on Services/Products/Contact —
@@ -15,6 +16,11 @@ const GlobalGlobe = dynamic(() => import("@/components/sections/GlobalGlobe"), {
 // has real room to read as a feature, not an afterthought.
 export default function AboutHero() {
   const reduceMotion = useReducedMotion();
+  // True once the WebGL globe has actually mounted. Until then (or if WebGL is
+  // blocked/unavailable) the static glowing orb below stays visible, so the
+  // hero never shows an empty right-hand side.
+  const [globeReady, setGlobeReady] = useState(false);
+  const handleGlobeReady = useCallback(() => setGlobeReady(true), []);
 
   return (
     <section className="relative overflow-hidden pt-16 pb-14 sm:pt-20 sm:pb-20">
@@ -52,7 +58,22 @@ export default function AboutHero() {
           transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           className="relative mx-auto aspect-square w-full max-w-[440px] lg:max-w-none"
         >
-          <GlobalGlobe />
+          {/* Glow: pure CSS radial gradients (no filter/blur, so it costs
+              nothing to paint) — a soft blue halo with a warm gold core,
+              always visible behind the globe. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-[14%] [background:radial-gradient(circle_at_50%_50%,rgba(0,87,164,0.26)_0%,rgba(56,189,248,0.16)_34%,rgba(248,192,40,0.10)_50%,transparent_68%)]"
+          />
+          {/* Static orb shown instantly and kept as the fallback when WebGL
+              isn't available; fades out once the live globe is ready. */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-[9%] rounded-full shadow-[0_0_60px_rgba(0,87,164,0.35),inset_-22px_-26px_60px_rgba(15,35,60,0.45)] transition-opacity duration-700 [background-image:radial-gradient(circle_at_32%_28%,rgba(255,255,255,0.55),transparent_42%),url('/earth-vector-countries.png')] [background-color:#eaedf2] [background-position:0_0,64%_50%] [background-size:100%_100%,230%_auto] ${
+              globeReady ? "opacity-0" : "opacity-100"
+            }`}
+          />
+          <GlobalGlobe onReady={handleGlobeReady} />
         </motion.div>
       </div>
     </section>

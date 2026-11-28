@@ -91,3 +91,12 @@
 - `next` + `eslint-config-next` 16.3.0 -> 16.4.6 (pinned exact; 16.0.0-16.4.4 had critical RCE advisories).
 - Result: `npm audit` = 0 vulnerabilities; `npm run build` (webpack) passes, 18 routes.
 - If you re-add shadcn components later, use `npx shadcn@latest add ...` (don't re-add it as a dependency).
+
+## 2026-11-28 - Speed + About hero glow + preloader rules
+- About hero right side was empty (screenshot): the WebGL globe renders nothing until Three.js loads, and never if WebGL is blocked. Added a CSS radial-gradient glow plus a static orb (`earth-vector-countries.png`) in `AboutHero.tsx`; the orb fades out once `GlobalGlobe` calls `onReady`. Glow is gradients only (no filter/blur).
+- `GlobalGlobe.tsx`: render loop now pauses when offscreen (IntersectionObserver) or tab hidden; pixel ratio cap 2 -> 1.5; sphere segments 64 -> 48 (atmosphere 32); new `onReady` prop.
+- Preloader: was held until window `load` + min 900ms (up to 4s) on every page load. Now 250ms flash + 300ms fade.
+- Preloader rule (requested): shows on first load of a session (any page) and on hard refresh of Home; hidden on refresh of any other page. Implemented with `sessionStorage` key `vt_preloader_seen`, inline gate script in `layout.tsx` (sets `data-skip-preloader` on `<html>` before paint) and CSS `html[data-skip-preloader] .preloader-root {display:none}`. Constants live in `src/components/layout/preloader-gate.ts` (must stay a non-"use client" file).
+- Navbar: removed `backdrop-blur-xl` on the 95%-opaque pill (repaints on every scroll frame, no visible effect).
+- Verified locally: first visit shows overlay; refresh on /about hides it; refresh on / shows it. WebGL itself could not be tested (in-app browser has no WebGL), only the fallback orb.
+- Pre-existing lint errors not touched: StatsGrid.tsx (setState in effect), BrochureFloatingButton.tsx (handleOpen before declaration), GlobalGlobe.tsx (any/prefer-const).
