@@ -696,7 +696,23 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
         if (!cancelled) onReady?.();
       });
     };
-    renderer.compileAsync(scene, camera).then(begin, begin);
+    // Never dispose the renderer while compileAsync is still polling it: that
+    // throws "Cannot read properties of undefined (reading 'isReady')" (hit by
+    // React StrictMode's mount/unmount/mount in dev, and by leaving the page
+    // mid-compile). Dispose happens once compile settles - see cleanup.
+    let compileSettled = false;
+    renderer.compileAsync(scene, camera).then(
+      () => {
+        compileSettled = true;
+        if (cancelled) renderer.dispose();
+        else begin();
+      },
+      () => {
+        compileSettled = true;
+        if (cancelled) renderer.dispose();
+        else begin();
+      },
+    );
     // Safety net: never wait forever for a driver that never resolves.
     const beginTimer = window.setTimeout(begin, 8000);
 
@@ -716,7 +732,8 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
       }
       resizeObserver.disconnect();
       if (animId) cancelAnimationFrame(animId);
-      if (renderer) renderer.dispose();
+      // If compile is still in flight it disposes the renderer when it settles.
+      if (renderer && compileSettled) renderer.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

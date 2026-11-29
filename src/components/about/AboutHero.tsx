@@ -76,16 +76,28 @@ export default function AboutHero() {
               always visible behind the globe. */}
           <div
             aria-hidden="true"
+            data-glow=""
             className="pointer-events-none absolute -inset-[14%] [background:radial-gradient(circle_at_50%_50%,rgba(0,87,164,0.26)_0%,rgba(56,189,248,0.16)_34%,rgba(248,192,40,0.10)_50%,transparent_68%)]"
           />
-          {/* Static orb shown instantly and kept as the fallback when WebGL
-              isn't available; fades out once the live globe is ready. */}
+          {/* Placeholder orb, shown instantly and kept as the fallback when WebGL
+              is unavailable; fades out once the live globe has drawn its first
+              frame. It slowly turns (CSS only, compositor-driven) so the hero is
+              never a frozen picture while the 3D globe is still compiling. */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-[9%] rounded-full shadow-[0_0_60px_rgba(0,87,164,0.35),inset_-22px_-26px_60px_rgba(15,35,60,0.45)] transition-opacity duration-700 [background-image:radial-gradient(circle_at_32%_28%,rgba(255,255,255,0.55),transparent_42%),url('/earth-vector-countries-2k.png')] [background-color:#eaedf2] [background-position:0_0,64%_50%] [background-size:100%_100%,230%_auto] ${
+            className={`pointer-events-none absolute inset-[9%] overflow-hidden rounded-full bg-[#eaedf2] shadow-[0_0_60px_rgba(0,87,164,0.35)] transition-opacity duration-700 ${
               globeReady ? "opacity-0" : "opacity-100"
             }`}
-          />
+            data-orb=""
+          >
+            {/* Two copies of the (horizontally seamless) world map side by side;
+                sliding by exactly one copy loops without a jump. */}
+            <div
+              className="orb-strip absolute inset-y-0 left-0 w-[460%] [background-image:url('/earth-vector-countries-2k.png')] [background-repeat:repeat-x] [background-size:50%_100%]"
+            />
+            {/* Sphere shading on top: highlight + darkened limb. */}
+            <div className="absolute inset-0 rounded-full [background:radial-gradient(circle_at_32%_28%,rgba(255,255,255,0.55),transparent_42%),radial-gradient(circle_at_50%_50%,transparent_58%,rgba(15,35,60,0.45)_100%)]" />
+          </div>
           {mountGlobe && <GlobalGlobe onReady={handleGlobeReady} />}
         </motion.div>
       </div>

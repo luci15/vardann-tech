@@ -139,3 +139,9 @@
 - Measured, real-GPU Chrome with a warm GPU process (like a user's running browser): globe visible ~2s, blocks <=0.2s after the first visit (first visit ~5s with a 1.9s block). Cold GPU-process launches on this memory-starved dev PC still vary a lot (not representative).
 - 84 e2e passed (ui, pages, security, perf).
 - If a PC STILL shows only the static picture: DevTools console -> `[globe] mode:` line (full/low-power/software) tells GPU + mode; no line = JS not running (stale cached HTML) or WebGL disabled in that browser.
+
+## 2026-11-29 - Localhost globe: crash on unmount + frozen placeholder
+- Dev (StrictMode mount/unmount/mount) and any mid-compile navigation threw "Cannot read properties of undefined (reading 'isReady')": `renderer.dispose()` ran while `compileAsync` was still polling. Fix: dispose only after compile settles (`compileSettled`).
+- Placeholder orb (shown until first real frame / when WebGL is off) now slowly turns (CSS `orb-spin`, two-copy map strip, compositor only) instead of being a static picture. Markers: `data-glow`, `data-orb`.
+- Tests added: placeholder turns without WebGL; leaving /about mid-compile throws no errors. UI spec 30 passed.
+- Dev machine is memory-starved (free RAM ~20-90MB of 7.9GB, 3.7GB in memory compression) -> `next dev` first-load compile takes 25-75s and WebGL init is slow; use the production build locally (`npm run build && npm start` on :3000) for realistic checks.

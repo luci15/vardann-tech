@@ -141,14 +141,13 @@ test.describe("About hero globe", () => {
     await page.goto("/about");
     await expect(page.locator("h1")).toContainText("Company");
 
-    const glow = page.locator('[class*="radial-gradient(circle_at_50%_50%"]');
-    const orb = page.locator('[class*="earth-vector-countries-2k.png"]');
+    const glow = page.locator("[data-glow]");
+    const orb = page.locator("[data-orb]");
     await expect(glow).toBeAttached();
     await expect(orb).toBeAttached();
 
-    // Give the idle-mounted globe time to decide. In this (software-GL) test
-    // browser it must NOT start; with a real GPU a canvas appears instead and
-    // the orb fades out. Either way the right-hand side is never empty.
+    // Give the idle-mounted globe time to decide. With a GPU (or software GL) a canvas
+    // appears and the orb fades out; without WebGL the orb stays. Either way the right-hand side is never empty.
     await page.waitForTimeout(2500);
     const canvases = await page.locator("canvas").count();
     if (canvases === 0) {
@@ -183,6 +182,38 @@ test.describe("About hero globe", () => {
     });
     test.skip(counts.visible < 5, `render loop starved (visible=${counts.visible})`);
     expect(counts.hidden).toBeLessThan(counts.visible);
+  });
+
+  test("without WebGL the placeholder globe still turns (never a frozen picture)", async ({ page }) => {
+    await page.addInitScript(() => {
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+        if (/webgl/i.test(type)) return null;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return (orig as any).call(this, type, ...rest);
+      } as typeof HTMLCanvasElement.prototype.getContext;
+    });
+    await page.goto("/about");
+    const strip = page.locator("[data-orb] .orb-strip");
+    await expect(strip).toBeAttached();
+    await expect(page.locator("[data-orb]")).toHaveCSS("opacity", "1");
+    const t1 = await strip.evaluate((e) => getComputedStyle(e).transform);
+    await page.waitForTimeout(2500);
+    const t2 = await strip.evaluate((e) => getComputedStyle(e).transform);
+    expect(t2, "orb strip transform must change over time").not.toBe(t1);
+    await expect(page.locator("canvas")).toHaveCount(0);
+  });
+
+  test("leaving the page while the globe is still compiling throws no errors", async ({ page, isMobile }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/about");
+    await page.waitForTimeout(1500); // globe mounted on idle, shaders compiling
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    await page.locator("header").getByRole("link", { name: /^contact us$/i }).first().click();
+    await expect(page).toHaveURL(/\/contact$/);
+    await page.waitForTimeout(3000);
+    expect(errors).toEqual([]);
   });
 });
 

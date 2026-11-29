@@ -311,3 +311,27 @@
 html[data-skip-preloader] .preloader-root {
   display: none;
 }
+
+/* About hero placeholder globe: the map strip turns slowly. The strip holds two
+   copies of the map, so -50% is exactly one full revolution. Negative delay
+   starts it near India. */
+@keyframes orb-spin {
+  from {
+    transform: translateX(-18%);
+  }
+  to {
+    transform: translateX(-68%);
+  }
+}
+
+.orb-strip {
+  animation: orb-spin 70s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-strip {
+    animation: none;
+    transform: translateX(-18%);
+  }
+}
