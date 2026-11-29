@@ -134,16 +134,97 @@ test.describe("brochure modal", () => {
   });
 });
 
-test.describe("About hero globe (original 3D globe with country pins)", () => {
-  test("the 3D globe canvas appears with its country tags and no page errors", async ({ page }) => {
+test.describe("About hero globe: 3D where possible, identical 2D globe everywhere else", () => {
+  const visibleTags = (page: import("@playwright/test").Page) =>
+    page.evaluate(
+      () =>
+        [...document.querySelectorAll("div[style*='will-change']")].filter(
+          (d) => +getComputedStyle(d).opacity > 0.05,
+        ).length,
+    );
+
+  test("a globe with country pins always appears (any device) and throws no errors", async ({ page }) => {
     test.setTimeout(120_000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/about");
     await expect(page.locator("h1")).toContainText("Company");
-    // The test browser renders WebGL in software, which is slow; allow time.
-    await expect(page.locator("canvas").first()).toBeAttached({ timeout: 90_000 });
+    await expect(page.locator("canvas").first()).toBeAttached({ timeout: 60_000 });
+    await expect.poll(() => visibleTags(page), { timeout: 60_000 }).toBeGreaterThanOrEqual(6);
     expect(errors).toEqual([]);
+  });
+
+  test("no WebGL: the 2D globe appears fast, rotates, drags and shows the HQ tooltip", async ({ page, isMobile }) => {
+    await page.addInitScript(() => {
+      const o = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...r: unknown[]) {
+        if (/webgl/i.test(t)) return null;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return (o as any).call(this, t, ...r);
+      } as typeof HTMLCanvasElement.prototype.getContext;
+    });
+    await page.goto("/about");
+    const canvas = page.locator("[data-globe-mode='2d'] canvas");
+    await expect(canvas).toBeVisible({ timeout: 15_000 });
+    await expect.poll(() => visibleTags(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(6);
+
+    // slowly rotating
+    const a = await canvas.screenshot();
+    await page.waitForTimeout(2500);
+    const b = await canvas.screenshot();
+    expect(Buffer.compare(a, b), "globe must be turning").not.toBe(0);
+
+    // drag to rotate (mouse; touch uses horizontal swipe too)
+    if (!isMobile) {
+      const box = (await canvas.boundingBox())!;
+      const before = await canvas.screenshot();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2 + 140, box.y + box.height / 2 + 20, { steps: 8 });
+      await page.mouse.up();
+      const after = await canvas.screenshot();
+      expect(Buffer.compare(before, after), "dragging must rotate the globe").not.toBe(0);
+    }
+
+    // hover the HQ pin -> tooltip
+    if (!isMobile) {
+      await expect
+        .poll(
+          async () => {
+            const pos = await page.evaluate(() => {
+              const chip = [...document.querySelectorAll("div[style*='will-change']")].find((d) => d.textContent?.includes("HQ"));
+              if (!chip) return null;
+              const r = chip.getBoundingClientRect();
+              return [r.left + r.width / 2, r.bottom + 14];
+            });
+            if (pos) await page.mouse.move(pos[0], pos[1]);
+            return page.getByText("HQ ORIGIN").count();
+          },
+          { timeout: 15_000 },
+        )
+        .toBeGreaterThan(0);
+    }
+  });
+
+  test("a GPU that never answers cannot freeze the page: 2D globe after the probe times out", async ({ page }) => {
+    // Simulates a wedged GPU process: the background probe worker never replies.
+    await page.addInitScript(() => {
+      window.Worker = function () {
+        return { onmessage: null, onerror: null, postMessage() {}, terminate() {} };
+      } as unknown as typeof Worker;
+    });
+    const t0 = Date.now();
+    await page.goto("/about");
+    // main thread stays responsive while the probe waits
+    for (let i = 0; i < 3; i++) {
+      const t = Date.now();
+      await page.evaluate(() => document.readyState);
+      expect(Date.now() - t).toBeLessThan(1500);
+      await page.waitForTimeout(500);
+    }
+    await expect(page.locator("[data-globe-mode='2d'] canvas")).toBeVisible({ timeout: 15_000 });
+    expect(Date.now() - t0).toBeLessThan(15_000);
+    await expect.poll(() => visibleTags(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(6);
   });
 
   test("leaving the page while the globe is starting throws no errors", async ({ page, isMobile }) => {
