@@ -122,7 +122,6 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
       );
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       containerEl.appendChild(renderer.domElement);
-      onReady?.();
     } catch (e) {
       console.warn("WebGL initialization failed:", e);
       return;
@@ -169,11 +168,10 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
     const segs = isSoftware ? 24 : lowPower ? 32 : 48;
     const earthGeo = new THREE.SphereGeometry(radius, segs, segs);
     const fallbackTex = cachedEarthTexture || createNeutralOceanTexture();
-    const earthMat = new THREE.MeshStandardMaterial({
-      map: fallbackTex,
-      roughness: 0.6,
-      metalness: 0.05,
-    });
+    // Lambert, not Standard (PBR): on a flat line-art globe it looks the same,
+    // but its shader is far smaller - Standard with 3 lights took many seconds
+    // to compile on Windows/Direct3D and froze the page.
+    const earthMat = new THREE.MeshLambertMaterial({ map: fallbackTex });
 
     if (!cachedEarthTexture) {
       const textureLoader = new THREE.TextureLoader();
@@ -249,11 +247,10 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
       // Core Sun Dot Mesh
       const dotMesh = new THREE.Mesh(
         new THREE.SphereGeometry(country.isOrigin ? 0.12 : 0.09, isSoftware ? 8 : 16, isSoftware ? 8 : 16),
-        new THREE.MeshStandardMaterial({
+        new THREE.MeshLambertMaterial({
           color,
           emissive: color,
           emissiveIntensity: 4.0,
-          roughness: 0.05,
           transparent: true,
           opacity: 1.0,
         })
@@ -682,9 +679,30 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
       syncLoop();
     };
     document.addEventListener("visibilitychange", handleVisibility);
-    syncLoop();
+
+    // Compile every shader program WITHOUT blocking the page. Windows browsers
+    // (ANGLE -> Direct3D) compile GLSL slowly and, with the plain render()
+    // path, the main thread waits on it: the page froze for many seconds and
+    // the globe appeared very late (phones' GL drivers compile fast, so they
+    // never hit this). compileAsync uses KHR_parallel_shader_compile where
+    // available. The static orb stays visible until the first real frame.
+    let cancelled = false;
+    let begun = false;
+    const begin = () => {
+      if (begun || cancelled) return;
+      begun = true;
+      syncLoop();
+      requestAnimationFrame(() => {
+        if (!cancelled) onReady?.();
+      });
+    };
+    renderer.compileAsync(scene, camera).then(begin, begin);
+    // Safety net: never wait forever for a driver that never resolves.
+    const beginTimer = window.setTimeout(begin, 8000);
 
     return () => {
+      cancelled = true;
+      window.clearTimeout(beginTimer);
       visibilityObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
       if (containerEl) {
