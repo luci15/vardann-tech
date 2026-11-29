@@ -21,6 +21,7 @@ export default function AboutHero() {
   // hero never shows an empty right-hand side.
   const [globeReady, setGlobeReady] = useState(false);
   const handleGlobeReady = useCallback(() => setGlobeReady(true), []);
+  const handleGlobeLost = useCallback(() => setGlobeReady(false), []);
   // Start the WebGL globe only once the browser is idle, after the hero text
   // and glow have painted. Booting Three.js (shader compile, texture upload)
   // synchronously during hydration is what blocked the main thread on load.
@@ -98,7 +99,7 @@ export default function AboutHero() {
             {/* Sphere shading on top: highlight + darkened limb. */}
             <div className="absolute inset-0 rounded-full [background:radial-gradient(circle_at_32%_28%,rgba(255,255,255,0.55),transparent_42%),radial-gradient(circle_at_50%_50%,transparent_58%,rgba(15,35,60,0.45)_100%)]" />
           </div>
-          {mountGlobe && <GlobalGlobe onReady={handleGlobeReady} />}
+          {mountGlobe && <GlobalGlobe onReady={handleGlobeReady} onLost={handleGlobeLost} />}
         </motion.div>
       </div>
     </section>

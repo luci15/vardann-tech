@@ -145,3 +145,9 @@
 - Placeholder orb (shown until first real frame / when WebGL is off) now slowly turns (CSS `orb-spin`, two-copy map strip, compositor only) instead of being a static picture. Markers: `data-glow`, `data-orb`.
 - Tests added: placeholder turns without WebGL; leaving /about mid-compile throws no errors. UI spec 30 passed.
 - Dev machine is memory-starved (free RAM ~20-90MB of 7.9GB, 3.7GB in memory compression) -> `next dev` first-load compile takes 25-75s and WebGL init is slow; use the production build locally (`npm run build && npm start` on :3000) for realistic checks.
+
+## 2026-11-29 - "Globe not showing on PC": the user's Chrome GPU process had crashed 3x
+- User saw only the placeholder (spinning flat map), never the 3D globe, on their PC (localhost + earlier live), while phones worked.
+- Diagnosis: the user's Chrome (default profile) GPU process reported `--gpu-recent-crash-count=3`. After repeated GPU-process crashes Chrome turns hardware graphics/WebGL off for the session until a full restart, so the 3D globe cannot start and only the placeholder shows. No driver-reset events in the Windows log. The PC is also out of RAM (free ~20-800MB of 7.9GB, 3.7GB compression), the likely trigger (Intel iGPU shares system RAM).
+- Code resilience added: globe now reports `webglcontextlost` (placeholder comes back instead of a blank/black area) and `webglcontextrestored` (globe returns). New e2e test drives lose/restore. Globe+placeholder tests: 10 passed.
+- User action: fully quit Chrome (all chrome.exe incl. background) and reopen, close heavy apps/tabs; check chrome://gpu (WebGL must be "Hardware accelerated"); or test in Edge/Firefox.

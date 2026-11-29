@@ -68,7 +68,10 @@ function isWebGLAvailable(): boolean {
   }
 }
 
-export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) {
+export default function GlobalGlobe({
+  onReady,
+  onLost,
+}: { onReady?: () => void; onLost?: () => void } = {}) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [hoveredCountry, setHoveredCountry] = useState<CountryData | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -122,6 +125,17 @@ export default function GlobalGlobe({ onReady }: { onReady?: () => void } = {}) 
       );
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       containerEl.appendChild(renderer.domElement);
+      // If the GPU process resets (Chrome does this under memory pressure / driver
+      // faults), WebGL drops the context. Tell the page so it can show the
+      // placeholder again instead of a blank/black area, and let three.js
+      // re-initialise itself when the context comes back.
+      renderer.domElement.addEventListener("webglcontextlost", (ev) => {
+        ev.preventDefault();
+        onLost?.();
+      });
+      renderer.domElement.addEventListener("webglcontextrestored", () => {
+        onReady?.();
+      });
     } catch (e) {
       console.warn("WebGL initialization failed:", e);
       return;

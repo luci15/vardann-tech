@@ -215,6 +215,23 @@ test.describe("About hero globe", () => {
     await page.waitForTimeout(3000);
     expect(errors).toEqual([]);
   });
+
+  test("if the GPU drops the WebGL context the placeholder returns, and the globe recovers", async ({ page }) => {
+    await page.goto("/about");
+    const canvas = page.locator("canvas").first();
+    await canvas.waitFor({ timeout: 30000 });
+    await expect(page.locator("[data-orb]")).toHaveCSS("opacity", "0", { timeout: 30000 });
+
+    await canvas.evaluate((c: HTMLCanvasElement) => {
+      const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext;
+      (window as unknown as { __lose: WEBGL_lose_context | null }).__lose = gl.getExtension("WEBGL_lose_context");
+      (window as unknown as { __lose: WEBGL_lose_context }).__lose.loseContext();
+    });
+    await expect(page.locator("[data-orb]")).toHaveCSS("opacity", "1", { timeout: 5000 });
+
+    await page.evaluate(() => (window as unknown as { __lose: WEBGL_lose_context }).__lose.restoreContext());
+    await expect(page.locator("[data-orb]")).toHaveCSS("opacity", "0", { timeout: 15000 });
+  });
 });
 
 test.describe("About timeline layout", () => {
