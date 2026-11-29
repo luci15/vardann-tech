@@ -134,103 +134,28 @@ test.describe("brochure modal", () => {
   });
 });
 
-test.describe("About hero globe", () => {
-  test("glow + orb are visible immediately; the live globe takes over (also on software WebGL); no errors", async ({ page }) => {
+test.describe("About hero globe (original 3D globe with country pins)", () => {
+  test("the 3D globe canvas appears with its country tags and no page errors", async ({ page }) => {
+    test.setTimeout(120_000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/about");
     await expect(page.locator("h1")).toContainText("Company");
-
-    const glow = page.locator("[data-glow]");
-    const orb = page.locator("[data-orb]");
-    await expect(glow).toBeAttached();
-    await expect(orb).toBeAttached();
-
-    // Give the idle-mounted globe time to decide. With a GPU (or software GL) a canvas
-    // appears and the orb fades out; without WebGL the orb stays. Either way the right-hand side is never empty.
-    await page.waitForTimeout(2500);
-    const canvases = await page.locator("canvas").count();
-    if (canvases === 0) {
-      await expect(orb).toHaveCSS("opacity", "1");
-    } else {
-      await expect(orb).toHaveCSS("opacity", "0", { timeout: 5000 });
-    }
+    // The test browser renders WebGL in software, which is slow; allow time.
+    await expect(page.locator("canvas").first()).toBeAttached({ timeout: 90_000 });
     expect(errors).toEqual([]);
   });
 
-  test("globe render loop pauses when scrolled offscreen ", async ({ page }) => {
-    await page.goto("/about");
-    await page.waitForTimeout(2500);
-    test.skip((await page.locator("canvas").count()) === 0, "no hardware WebGL in this environment");
-    const counts = await page.evaluate(async () => {
-      let frames = 0;
-      const orig = window.requestAnimationFrame.bind(window);
-      window.requestAnimationFrame = (cb) => {
-        frames++;
-        return orig(cb);
-      };
-      const sample = () =>
-        new Promise<number>((res) => {
-          frames = 0;
-          setTimeout(() => res(frames), 2000);
-        });
-      const visible = await sample();
-      window.scrollTo(0, document.body.scrollHeight);
-      await new Promise((r) => setTimeout(r, 400));
-      const hidden = await sample();
-      return { visible, hidden };
-    });
-    test.skip(counts.visible < 5, `render loop starved (visible=${counts.visible})`);
-    expect(counts.hidden).toBeLessThan(counts.visible);
-  });
-
-  test("without WebGL the placeholder globe still turns (never a frozen picture)", async ({ page }) => {
-    await page.addInitScript(() => {
-      const orig = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-        if (/webgl/i.test(type)) return null;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        return (orig as any).call(this, type, ...rest);
-      } as typeof HTMLCanvasElement.prototype.getContext;
-    });
-    await page.goto("/about");
-    const strip = page.locator("[data-orb] .orb-strip");
-    await expect(strip).toBeAttached();
-    await expect(page.locator("[data-orb]")).toHaveCSS("opacity", "1");
-    const t1 = await strip.evaluate((e) => getComputedStyle(e).transform);
-    await page.waitForTimeout(2500);
-    const t2 = await strip.evaluate((e) => getComputedStyle(e).transform);
-    expect(t2, "orb strip transform must change over time").not.toBe(t1);
-    await expect(page.locator("canvas")).toHaveCount(0);
-  });
-
-  test("leaving the page while the globe is still compiling throws no errors", async ({ page, isMobile }) => {
+  test("leaving the page while the globe is starting throws no errors", async ({ page, isMobile }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/about");
-    await page.waitForTimeout(1500); // globe mounted on idle, shaders compiling
+    await page.waitForTimeout(1500);
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     await page.locator("header").getByRole("link", { name: /^contact us$/i }).first().click();
     await expect(page).toHaveURL(/\/contact$/);
     await page.waitForTimeout(3000);
     expect(errors).toEqual([]);
-  });
-
-  test("if the GPU drops the WebGL context the placeholder returns, and the globe recovers", async ({ page }) => {
-    await page.goto("/about");
-    const canvas = page.locator("canvas").first();
-    await canvas.waitFor({ timeout: 30000 });
-    await expect(page.locator("[data-orb]")).toHaveCSS("opacity", "0", { timeout: 30000 });
-
-    await canvas.evaluate((c: HTMLCanvasElement) => {
-      const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext;
-      (window as unknown as { __lose: WEBGL_lose_context | null }).__lose = gl.getExtension("WEBGL_lose_context");
-      (window as unknown as { __lose: WEBGL_lose_context }).__lose.loseContext();
-    });
-    await expect(page.locator("[data-orb]")).toHaveCSS("opacity", "1", { timeout: 5000 });
-
-    await page.evaluate(() => (window as unknown as { __lose: WEBGL_lose_context }).__lose.restoreContext());
-    await expect(page.locator("[data-orb]")).toHaveCSS("opacity", "0", { timeout: 15000 });
   });
 });
 

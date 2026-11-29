@@ -554,3 +554,4 @@ Replacement". Done, with these outcomes worth remembering:
 - Timeline: phones (<768px) use MobileTimeline list; md+ uses serpentine SVG. The globe needs real GPU to verify: use Playwright `chromium.launch({ channel: "chrome" })`.
 - Globe perf rule: compile shaders with `renderer.compileAsync` and keep materials Lambert (not Standard/PBR) - Windows/D3D shader compile blocks the main thread for seconds. Fire onReady only after first rendered frame.
 - Never dispose a three.js renderer while compileAsync is pending (StrictMode/unmount throws 'isReady'). Placeholder orb spins via .orb-strip CSS. This PC is often out of RAM: serve prod build locally, not `next dev`.
+- USER RULE: do NOT change the About-page globe (GlobalGlobe.tsx / AboutHero.tsx) visuals or behaviour without being explicitly asked. They are restored byte-for-byte from e72ccd8; the user wants the original with all country pins. Any perf idea must be offered first.

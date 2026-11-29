@@ -63,15 +63,12 @@ function isWebGLAvailable(): boolean {
       window.WebGLRenderingContext &&
       (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
     );
-  } catch {
+  } catch (e) {
     return false;
   }
 }
 
-export default function GlobalGlobe({
-  onReady,
-  onLost,
-}: { onReady?: () => void; onLost?: () => void } = {}) {
+export default function GlobalGlobe() {
   const mountRef = useRef<HTMLDivElement>(null);
   const [hoveredCountry, setHoveredCountry] = useState<CountryData | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -91,51 +88,14 @@ export default function GlobalGlobe({
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
     camera.position.set(0, 3, 15.5);
 
-    // Work out how capable this device is BEFORE building the scene. Software
-    // WebGL (SwiftShader / llvmpipe / "Basic Render" - what browsers use with
-    // no usable GPU) and low-core machines get a lighter version of the SAME
-    // globe (smaller canvas, no antialiasing, fewer polygons, capped fps) so it
-    // still turns and shows its markers instead of being replaced by a picture.
-    const probeCanvas = document.createElement("canvas");
-    const probeGl = (probeCanvas.getContext("webgl") ||
-      probeCanvas.getContext("experimental-webgl")) as WebGLRenderingContext | null;
-    const probeInfo = probeGl?.getExtension("WEBGL_debug_renderer_info");
-    const gpuName =
-      probeGl && probeInfo ? String(probeGl.getParameter(probeInfo.UNMASKED_RENDERER_WEBGL)) : "";
-    probeGl?.getExtension("WEBGL_lose_context")?.loseContext();
-    const isSoftware = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName);
-    const lowPower = isSoftware || (navigator.hardwareConcurrency ?? 8) <= 2;
-    containerEl.dataset.globeMode = isSoftware ? "software" : lowPower ? "low-power" : "full";
-    console.info("[globe] mode:", containerEl.dataset.globeMode, "| gpu:", gpuName || "unknown");
-
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: !lowPower,
-        alpha: true,
-        powerPreference: isSoftware ? "default" : "high-performance",
-      });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
       renderer.setClearColor(0x000000, 0);
       renderer.setSize(width, height);
-      // Pixel ratio: cap at 1.5 normally (2x is 78% more pixels for no visible
-      // gain); software rendering is fill-rate bound, so render small and let
-      // CSS scale the canvas up.
-      renderer.setPixelRatio(
-        isSoftware ? 0.6 : lowPower ? 1 : Math.min(window.devicePixelRatio || 1, 1.5),
-      );
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       containerEl.appendChild(renderer.domElement);
-      // If the GPU process resets (Chrome does this under memory pressure / driver
-      // faults), WebGL drops the context. Tell the page so it can show the
-      // placeholder again instead of a blank/black area, and let three.js
-      // re-initialise itself when the context comes back.
-      renderer.domElement.addEventListener("webglcontextlost", (ev) => {
-        ev.preventDefault();
-        onLost?.();
-      });
-      renderer.domElement.addEventListener("webglcontextrestored", () => {
-        onReady?.();
-      });
     } catch (e) {
       console.warn("WebGL initialization failed:", e);
       return;
@@ -179,17 +139,17 @@ export default function GlobalGlobe({
 
     // 2. Globe Mesh with 4K Real Country Vector Outlines Texture
     const radius = 5;
-    const segs = isSoftware ? 24 : lowPower ? 32 : 48;
-    const earthGeo = new THREE.SphereGeometry(radius, segs, segs);
+    const earthGeo = new THREE.SphereGeometry(radius, 64, 64);
     const fallbackTex = cachedEarthTexture || createNeutralOceanTexture();
-    // Lambert, not Standard (PBR): on a flat line-art globe it looks the same,
-    // but its shader is far smaller - Standard with 3 lights took many seconds
-    // to compile on Windows/Direct3D and froze the page.
-    const earthMat = new THREE.MeshLambertMaterial({ map: fallbackTex });
+    const earthMat = new THREE.MeshStandardMaterial({
+      map: fallbackTex,
+      roughness: 0.6,
+      metalness: 0.05,
+    });
 
     if (!cachedEarthTexture) {
       const textureLoader = new THREE.TextureLoader();
-      textureLoader.load("/earth-vector-countries-2k.png", (tex) => {
+      textureLoader.load("/earth-vector-countries.png", (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         cachedEarthTexture = tex;
         earthMat.map = tex;
@@ -201,7 +161,7 @@ export default function GlobalGlobe({
     globeGroup.add(earthMesh);
 
     // Atmosphere Glow
-    const atmosphereGeo = new THREE.SphereGeometry(radius * 1.09, Math.round(segs * 0.67), Math.round(segs * 0.67));
+    const atmosphereGeo = new THREE.SphereGeometry(radius * 1.09, 64, 64);
     const atmosphereMat = new THREE.ShaderMaterial({
       vertexShader: `
         varying vec3 vNormal;
@@ -245,8 +205,6 @@ export default function GlobalGlobe({
     labelsLayer.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:visible;";
     containerEl.appendChild(labelsLayer);
 
-    // Heterogeneous scene bookkeeping objects; typing them adds nothing here.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const markersList: any[] = [];
     const raycastTargets: THREE.Mesh[] = [];
 
@@ -260,11 +218,12 @@ export default function GlobalGlobe({
 
       // Core Sun Dot Mesh
       const dotMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(country.isOrigin ? 0.12 : 0.09, isSoftware ? 8 : 16, isSoftware ? 8 : 16),
-        new THREE.MeshLambertMaterial({
+        new THREE.SphereGeometry(country.isOrigin ? 0.12 : 0.09, 16, 16),
+        new THREE.MeshStandardMaterial({
           color,
           emissive: color,
           emissiveIntensity: 4.0,
+          roughness: 0.05,
           transparent: true,
           opacity: 1.0,
         })
@@ -296,7 +255,7 @@ export default function GlobalGlobe({
 
       // Pulsing Sun Ring
       const ringMesh = new THREE.Mesh(
-        new THREE.RingGeometry(0.08, 0.18, isSoftware ? 16 : 32),
+        new THREE.RingGeometry(0.08, 0.18, 32),
         new THREE.MeshBasicMaterial({
           color,
           side: THREE.DoubleSide,
@@ -377,8 +336,6 @@ export default function GlobalGlobe({
     // 4. Connection Arcs (India -> Destinations)
     const arcsGroup = new THREE.Group();
     globeGroup.add(arcsGroup);
-    // Heterogeneous scene bookkeeping objects; typing them adds nothing here.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const arcsList: any[] = [];
 
     const startPos = latLongToVector3(ORIGIN_COUNTRY.lat, ORIGIN_COUNTRY.lon, radius, 0.03);
@@ -475,42 +432,14 @@ export default function GlobalGlobe({
 
     // 6. Animation Loop
     const clock = new THREE.Clock();
-    let animId = 0;
+    let animId: number;
     const worldPosScratch = new THREE.Vector3();
-
-    // Adaptive quality. On slow GPUs / software rendering the globe used to
-    // hog the page. Every 30 frames, if most were slow: first drop to 1x
-    // pixel ratio, then cap the loop at ~20fps. Rotation is time-based
-    // (controls.update(delta)) so it keeps its speed at any frame rate.
-    let qualityLevel = isSoftware ? 2 : 0;
-    let sampledFrames = 0;
-    let slowFrames = 0;
-    let lastRenderAt = 0;
 
     function animate() {
       animId = requestAnimationFrame(animate);
-      const nowMs = performance.now();
-      if (qualityLevel >= 2 && nowMs - lastRenderAt < 48) return;
-      lastRenderAt = nowMs;
       const delta = clock.getDelta();
 
-      if (qualityLevel < 2) {
-        sampledFrames++;
-        if (delta > 0.045) slowFrames++;
-        if (sampledFrames >= 30) {
-          if (slowFrames > 18) {
-            qualityLevel++;
-            if (qualityLevel === 1) {
-              renderer.setPixelRatio(1);
-              renderer.setSize(containerEl!.clientWidth, containerEl!.clientHeight || containerEl!.clientWidth);
-            }
-          }
-          sampledFrames = 0;
-          slowFrames = 0;
-        }
-      }
-
-      controls.update(delta);
+      controls.update();
 
       const rect = containerEl!.getBoundingClientRect();
       const camDir = camera.position.clone().normalize();
@@ -615,9 +544,9 @@ export default function GlobalGlobe({
             // Brand blue through most of the tail, flashing toward white
             // right at the head for the "pop".
             const blueMix = Math.min(1, intensity * 1.3);
-            const gr = 0.03 + (0.0 - 0.03) * blueMix;
-            const gg = 0.08 + (0.341 - 0.08) * blueMix;
-            const gb = 0.15 + (0.643 - 0.15) * blueMix;
+            let gr = 0.03 + (0.0 - 0.03) * blueMix;
+            let gg = 0.08 + (0.341 - 0.08) * blueMix;
+            let gb = 0.15 + (0.643 - 0.15) * blueMix;
             const flash = Math.max(0, (intensity - 0.75) / 0.25);
             r = gr + (1 - gr) * flash;
             g = gg + (1 - gg) * flash;
@@ -665,76 +594,9 @@ export default function GlobalGlobe({
       renderer.render(scene, camera);
     }
 
-    // Only render while the globe is on screen and the tab is visible —
-    // otherwise it kept burning GPU/CPU for the whole page lifetime, which is
-    // what made scrolling and every other animation on About feel sluggish.
-    let onScreen = true;
-    let tabVisible = !document.hidden;
-    const syncLoop = () => {
-      const shouldRun = onScreen && tabVisible;
-      if (shouldRun && !animId) {
-        clock.getDelta();
-        animate();
-      } else if (!shouldRun && animId) {
-        cancelAnimationFrame(animId);
-        animId = 0;
-      }
-    };
-    const visibilityObserver = new IntersectionObserver(
-      ([entry]) => {
-        onScreen = entry.isIntersecting;
-        syncLoop();
-      },
-      { rootMargin: "100px" },
-    );
-    visibilityObserver.observe(containerEl);
-    const handleVisibility = () => {
-      tabVisible = !document.hidden;
-      syncLoop();
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
-
-    // Compile every shader program WITHOUT blocking the page. Windows browsers
-    // (ANGLE -> Direct3D) compile GLSL slowly and, with the plain render()
-    // path, the main thread waits on it: the page froze for many seconds and
-    // the globe appeared very late (phones' GL drivers compile fast, so they
-    // never hit this). compileAsync uses KHR_parallel_shader_compile where
-    // available. The static orb stays visible until the first real frame.
-    let cancelled = false;
-    let begun = false;
-    const begin = () => {
-      if (begun || cancelled) return;
-      begun = true;
-      syncLoop();
-      requestAnimationFrame(() => {
-        if (!cancelled) onReady?.();
-      });
-    };
-    // Never dispose the renderer while compileAsync is still polling it: that
-    // throws "Cannot read properties of undefined (reading 'isReady')" (hit by
-    // React StrictMode's mount/unmount/mount in dev, and by leaving the page
-    // mid-compile). Dispose happens once compile settles - see cleanup.
-    let compileSettled = false;
-    renderer.compileAsync(scene, camera).then(
-      () => {
-        compileSettled = true;
-        if (cancelled) renderer.dispose();
-        else begin();
-      },
-      () => {
-        compileSettled = true;
-        if (cancelled) renderer.dispose();
-        else begin();
-      },
-    );
-    // Safety net: never wait forever for a driver that never resolves.
-    const beginTimer = window.setTimeout(begin, 8000);
+    animate();
 
     return () => {
-      cancelled = true;
-      window.clearTimeout(beginTimer);
-      visibilityObserver.disconnect();
-      document.removeEventListener("visibilitychange", handleVisibility);
       if (containerEl) {
         containerEl.removeEventListener("pointermove", handlePointerMove);
         if (renderer && containerEl.contains(renderer.domElement)) {
@@ -746,10 +608,8 @@ export default function GlobalGlobe({
       }
       resizeObserver.disconnect();
       if (animId) cancelAnimationFrame(animId);
-      // If compile is still in flight it disposes the renderer when it settles.
-      if (renderer && compileSettled) renderer.dispose();
+      if (renderer) renderer.dispose();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

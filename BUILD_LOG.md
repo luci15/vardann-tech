@@ -151,3 +151,10 @@
 - Diagnosis: the user's Chrome (default profile) GPU process reported `--gpu-recent-crash-count=3`. After repeated GPU-process crashes Chrome turns hardware graphics/WebGL off for the session until a full restart, so the 3D globe cannot start and only the placeholder shows. No driver-reset events in the Windows log. The PC is also out of RAM (free ~20-800MB of 7.9GB, 3.7GB compression), the likely trigger (Intel iGPU shares system RAM).
 - Code resilience added: globe now reports `webglcontextlost` (placeholder comes back instead of a blank/black area) and `webglcontextrestored` (globe returns). New e2e test drives lose/restore. Globe+placeholder tests: 10 passed.
 - User action: fully quit Chrome (all chrome.exe incl. background) and reopen, close heavy apps/tabs; check chrome://gpu (WebGL must be "Hardware accelerated"); or test in Edge/Firefox.
+
+## 2026-11-29 - REVERTED all my globe changes to the original (user request)
+- User wanted the exact original globe (all country pins/tags, arcs, HQ) that worked on Vercel, not my glow layers / placeholder orb / lighter materials / pause logic / 2k texture.
+- `GlobalGlobe.tsx` and `AboutHero.tsx` restored byte-for-byte from e72ccd8 (identical to 1582104 / 0cbdb7f, the last upstream versions). Removed my `orb-spin` CSS and `earth-vector-countries-2k.png`. Original texture `/earth-vector-countries.png` is used again.
+- Globe tests rewritten for the original (canvas appears with tags, no page errors; leaving page mid-start throws nothing). 84 e2e passed. Verified with real-GPU Chrome: 13 country tags, rotating, no errors.
+- Known trade-offs of the original (NOT changed, per request): on slow/Windows PCs the first draw can freeze the page for many seconds (shader compile); if Chrome's GPU process has crashed 3x (this user's Chrome: crashes=3) WebGL is off until Chrome is fully restarted and no 3D globe can show.
+- 5 lint errors remain in the original GlobalGlobe.tsx (any / prefer-const); build is unaffected.

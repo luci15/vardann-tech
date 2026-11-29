@@ -90,7 +90,7 @@ test.describe("cache rules (stale HTML after a redeploy kills hydration: dead me
     expect(chunk).toBeTruthy();
     expect((await request.get(chunk!)).headers()["cache-control"]).toContain("immutable");
 
-    for (const url of ["/products/calibration-tubes.webp", "/services/manufacturing-hero.jpg", "/earth-vector-countries-2k.png", "/vardann-tech-brochure.pdf"]) {
+    for (const url of ["/products/calibration-tubes.webp", "/services/manufacturing-hero.jpg", "/earth-vector-countries.png", "/vardann-tech-brochure.pdf"]) {
       expect((await request.get(url)).headers()["cache-control"], url).toContain("max-age=604800");
     }
     expect((await request.get("/api/contact")).headers()["cache-control"]).toBe("no-store");
