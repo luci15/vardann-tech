@@ -517,3 +517,16 @@ Replacement". Done, with these outcomes worth remembering:
   environment variables, so `/api/contact` returns 503 and the form shows
   the mailto fallback. Needs `RESEND_API_KEY` + `CONTACT_FROM_EMAIL` on a
   Resend-verified domain. Never been tested end to end.
+- **Logo files (2026-12-05)**: `public/logo-color.png` (navbar, light bg)
+  and `public/logo-footer.png` (navy bg: footer + preloader; V mark and
+  lettering recoloured white, gold lion untouched), both 1057x254 cropped
+  from the client's approved 1563px logo. Renamed from logo-light/logo.png
+  to bust the Next image cache. Favicon is now `src/app/icon.png` (the V
+  + lion mark); the default Next `favicon.ico` was removed.
+- **Brochure subtitle** ("VARDANN TECH AND ENGG LLP Capabilities Overview")
+  lives inside the PDF, not the code; it needs a re-exported PDF.
+- **Photos still pending from the client**: third-party/vendor inspection
+  (Specialized hero), and real photos to replace the stand-ins built from
+  existing assets: ECT tube probes (cropped from
+  product-calibration-tubes-probes.jpg), calibration blocks composite
+  (`services/calibration-blocks.jpg`), PWHT group (`services/group-pwht.jpg`).

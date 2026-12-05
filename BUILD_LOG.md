@@ -31,3 +31,27 @@
   TypeScript errors); confirmed all 24 image paths referenced in
   `content.ts` exist on disk; confirmed all 24 `/products` page image
   requests return 200 via a live dev-server check.
+
+## 2026-12-05 — Remote sync check
+- Fetched origin (millisheth1104/vardann-tech). Local `main` = `origin/main` = `5c6d7ea`; 0 ahead / 0 behind. `font/russo-one` also matches its remote. Nothing pulled.
+
+## 2026-12-05 — New logo + VARDANN_Final_Website_Corrections.docx
+- Logo: replaced blurry PNGs with sharp crops of the approved logo; white
+  high-contrast footer version; real favicon (`src/app/icon.png`).
+- Common: "Training & Certification" -> "NDT Training" (cards, service,
+  page title/eyebrow, group); safety headings -> "No Compromise on Safety."
+- Home/About: new intro and Who We Are copy (no "globally recognized");
+  training card copy; timeline heading "Company Journey and Milestones."
+- Advanced NDT: ECT/RFT/IRIS labels, IRIS/NFT/LRUT/PECT copy, duplicate
+  tube intro removed, Pipeline image -> LRUT/PECT photo, CTA alt text.
+- Conventional NDT: HTTG/LPT/Hardness copy, HTTG badge, PWHT moved to
+  "Supporting Heat-Treatment Service" group.
+- Specialized: hero alt text. Metallography: PMI badge, hero -> microscope
+  photo + alt. Training: intro, single course intro, enquiry line.
+- Manufacturing: new intro (repeat removed), calibration-blocks photo,
+  gallery alt text per operation.
+- Products: ECT/RFT/NFT name, copy, spec and tube-probe photo; TR probe,
+  transducer cable, unit spacing, metallography camera, PWHT panel copy.
+- Not done: brochure PDF subtitle (inside PDF); Specialized hero needs a real
+  TPI photo from the client.
+- `npm run build` passes; dev-server check of logo and service pages.

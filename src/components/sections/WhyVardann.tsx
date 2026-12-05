@@ -13,7 +13,7 @@ export default function WhyVardann() {
           eyebrow="Why Vardann"
           title={
             <>
-              Zero Compromise Towards <span className="text-vblue italic">Safety.</span>
+              No Compromise on <span className="text-vblue italic">Safety.</span>
             </>
           }
         />
