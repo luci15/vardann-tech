@@ -570,3 +570,4 @@ Replacement". Done, with these outcomes worth remembering:
   existing assets: ECT tube probes (cropped from
   product-calibration-tubes-probes.jpg), calibration blocks composite
   (`services/calibration-blocks.jpg`), PWHT group (`services/group-pwht.jpg`).
+- Product cut-outs: do them from the pristine originals in IMAGES-20260831T183334Z-1-001/IMAGES (never re-process the shipped webp). COD wedge pair uses scripts/cod-wedge-cutout.py (hand outline + GrabCut). Output white bg, ~80% width, WebP; use a new filename (-v2) so the Next image cache refreshes.

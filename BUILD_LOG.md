@@ -198,3 +198,9 @@
 - Not done: brochure PDF subtitle (inside PDF); Specialized hero needs a real
   TPI photo from the client.
 - `npm run build` passes; dev-server check of logo and service pages.
+
+## 2026-12-05 - COD wedge product photo re-cut (ragged background)
+- Problem: `cod-wedge-block.webp` had torn edges and leftover white/shadow fragments around the two black wedges (the pale grey faces are close to the grey vignetted backdrop, so a colour threshold went ragged).
+- Fix: new `scripts/cod-wedge-cutout.py` (OpenCV). Cuts from the pristine original `IMAGES-20260831T183334Z-1-001/IMAGES/COD-Wedges.png`: hand-placed outline per wedge -> GrabCut seeded from the outlines -> clamp to outline (+5px) and force outline interior (-5px) as object -> keep the 2 biggest blobs, fill holes, smooth (sigma 4.5), defringe -> pure white, centred on a 1600x1600 canvas at 80% width. Output `public/products/cod-wedge-block-v2.webp` (36KB; new name busts the image cache); old file removed; `content.ts` points to v2.
+- Verified visually (clean white, smooth edges, both wedges whole, no shadow blobs) and on the live products card; products page + weight-budget tests pass.
+- Re-run: `python -I scripts/cod-wedge-cutout.py "IMAGES-20260831T183334Z-1-001/IMAGES/COD-Wedges.png" public/products/cod-wedge-block-v2.webp [debug_dir]`.

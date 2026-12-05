@@ -651,7 +651,7 @@ export const bestsellerProducts: Product[] = [
       "Ultrasonic wedge with circumferential outside-diameter contour, matched to the pipe, probe and inspection configuration.",
     spec: "Circumferential Outside Diameter (COD) contour",
     icon: "wedge",
-    image: "/products/cod-wedge-block.webp",
+    image: "/products/cod-wedge-block-v2.webp",
   },
   {
     id: "magnetic-yoke",
