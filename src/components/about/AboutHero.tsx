@@ -1,10 +1,19 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 import { company } from "@/lib/content";
+import { probeWebGL } from "@/lib/probe-webgl";
 
 const GlobalGlobe = dynamic(() => import("@/components/sections/GlobalGlobe"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full bg-transparent" />,
+});
+
+// Identical globe drawn with the plain 2D canvas: used automatically on any
+// device where WebGL is missing, crashed, software-only or too slow.
+const GlobeFallback2D = dynamic(() => import("@/components/sections/GlobeFallback2D"), {
   ssr: false,
   loading: () => <div className="h-full w-full bg-transparent" />,
 });
@@ -15,6 +24,20 @@ const GlobalGlobe = dynamic(() => import("@/components/sections/GlobalGlobe"), {
 // has real room to read as a feature, not an afterthought.
 export default function AboutHero() {
   const reduceMotion = useReducedMotion();
+  // Which globe to show. The device is probed on a background thread first, so a
+  // wedged/crashed GPU can never freeze the page: "probing" -> "3d" (real WebGL
+  // globe) or "2d" (identical globe drawn on the CPU).
+  const [globeMode, setGlobeMode] = useState<"probing" | "3d" | "2d">("probing");
+  const handleGlobeFail = useCallback(() => setGlobeMode("2d"), []);
+  useEffect(() => {
+    let cancelled = false;
+    probeWebGL().then((result) => {
+      if (!cancelled) setGlobeMode(result === "bad" ? "2d" : "3d");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <section className="relative overflow-hidden pt-16 pb-14 sm:pt-20 sm:pb-20">
@@ -52,7 +75,8 @@ export default function AboutHero() {
           transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           className="relative mx-auto aspect-square w-full max-w-[440px] lg:max-w-none"
         >
-          <GlobalGlobe />
+          {globeMode === "3d" && <GlobalGlobe onFail={handleGlobeFail} />}
+          {globeMode === "2d" && <GlobeFallback2D />}
         </motion.div>
       </div>
     </section>

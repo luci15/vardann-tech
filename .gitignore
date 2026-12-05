@@ -40,3 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# stray Next build output that ended up inside public/ (would be served publicly)
+/public/.next/
+/source-photos/
+/vardann-tech-hostinger.zip
+
+# playwright
+/test-results/
+/playwright-report/

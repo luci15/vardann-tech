@@ -53,8 +53,8 @@ export default function FlatWorldMap() {
     const el = rootRef.current;
     if (!el) return;
     if (typeof IntersectionObserver === "undefined") {
-      setAnimate(true);
-      return;
+      const id = window.setTimeout(() => setAnimate(true), 0);
+      return () => window.clearTimeout(id);
     }
     const observer = new IntersectionObserver(
       (entries) => {

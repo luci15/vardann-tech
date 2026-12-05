@@ -43,18 +43,13 @@ function CounterValue({ targetStr, triggerCount }: { targetStr: string; triggerC
 export default function StatsGrid({ stats }: { stats: StatItem[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true, amount: 0.1 });
-  const [hasTriggered, setHasTriggered] = useState(false);
-
-  useEffect(() => {
-    if (isInView) {
-      setHasTriggered(true);
-    }
-  }, [isInView]);
+  const [fallbackTriggered, setFallbackTriggered] = useState(false);
+  const hasTriggered = isInView || fallbackTriggered;
 
   // Safety fallback: Ensure text is never hidden if user scrolls past instantly
   useEffect(() => {
     const timer = setTimeout(() => {
-      setHasTriggered(true);
+      setFallbackTriggered(true);
     }, 1200);
     return () => clearTimeout(timer);
   }, []);

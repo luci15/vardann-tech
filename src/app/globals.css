@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "./shadcn-tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -304,4 +304,10 @@
   .preloader-bar {
     animation: none;
   }
+}
+
+/* Preloader is skipped on refreshes of non-home pages after the first visit
+   (attribute set by the inline gate script in layout.tsx before first paint). */
+html[data-skip-preloader] .preloader-root {
+  display: none;
 }

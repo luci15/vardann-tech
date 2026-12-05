@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { contactDetails } from "@/lib/content";
@@ -30,7 +30,7 @@ export default function ContactForm() {
   const [showFallback, setShowFallback] = useState(false);
 
   // Used server-side to reject submissions completed impossibly fast.
-  const renderedAt = useMemo(() => Date.now(), []);
+  const [renderedAt] = useState(() => Date.now());
 
   const update =
     (field: keyof FormState) =>
@@ -276,6 +276,7 @@ export default function ContactForm() {
             <Link
               href="/privacy-policy"
               target="_blank"
+              rel="noopener noreferrer"
               className="font-semibold text-vblue underline underline-offset-2 hover:text-vblue-hover"
             >
               Privacy Policy

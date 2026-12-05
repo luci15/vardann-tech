@@ -1,4 +1,11 @@
 import { NextResponse } from "next/server";
+import {
+  createRateLimiter,
+  getClientIp,
+  readJsonLimited,
+  str,
+  stripControlChars,
+} from "@/lib/api-security";
 
 // Where enquiries land. Both are the addresses published on the contact page.
 const RECIPIENTS = ["info@vardanntech.com", "admin@vardanntech.com"];
@@ -25,23 +32,17 @@ type Payload = {
 const MIN_FILL_MS = 2500;
 const MAX_LEN = { name: 120, email: 200, company: 160, message: 5000 };
 
-// Crude per-IP throttle. Serverless instances are short-lived so this is a
-// speed bump, not a guarantee — pair it with platform-level rate limiting if
-// abuse becomes a problem.
-const RATE_LIMIT = { windowMs: 10 * 60 * 1000, max: 5 };
-const hits = new Map<string, number[]>();
+// Per-IP throttle plus a global ceiling (X-Forwarded-For can be forged, so the
+// per-IP limit alone can't stop a bot that rotates fake addresses).
+const isRateLimited = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  maxPerKey: 5,
+  maxGlobal: 60,
+});
 
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_LIMIT.windowMs);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > RATE_LIMIT.max;
-}
-
-function str(value: unknown) {
-  return typeof value === "string" ? value.trim() : "";
-}
+// Hard cap on the request body, well above the largest valid payload
+// (message 5000 chars + the other fields).
+const MAX_BODY_BYTES = 16 * 1024;
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -56,24 +57,18 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
-
-  if (rateLimited(ip)) {
+  if (isRateLimited(getClientIp(request))) {
     return NextResponse.json(
       { error: "Too many enquiries from this connection. Please try again later." },
       { status: 429 },
     );
   }
 
-  let body: Payload;
-  try {
-    body = (await request.json()) as Payload;
-  } catch {
+  const parsed = await readJsonLimited(request, MAX_BODY_BYTES);
+  if (!parsed) {
     return NextResponse.json({ error: "Malformed request." }, { status: 400 });
   }
+  const body = parsed as Payload;
 
   // Spam checks. Both failures return 200 so a bot learns nothing from the
   // response, but nothing is sent.
@@ -84,7 +79,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const name = str(body.name);
+  // Names go into the email subject: strip CR/LF/control characters.
+  const name = stripControlChars(str(body.name));
   const email = str(body.email);
   const companyName = str(body.company);
   const message = str(body.message);
