@@ -68,14 +68,22 @@ function isWebGLAvailable(): boolean {
   }
 }
 
-export default function GlobalGlobe() {
+// `onFail` lets the page swap in the identical 2D-canvas globe (GlobeFallback2D)
+// whenever WebGL can't be relied on: unavailable, software-only rendering, a lost
+// GPU context, a device too slow to draw this scene, or a start-up that never
+// completes. The 3D scene itself below is unchanged.
+export default function GlobalGlobe({ onFail }: { onFail?: () => void } = {}) {
   const mountRef = useRef<HTMLDivElement>(null);
   const [hoveredCountry, setHoveredCountry] = useState<CountryData | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   useEffect(() => {
     const containerEl = mountRef.current;
-    if (!containerEl || !isWebGLAvailable()) return;
+    if (!containerEl) return;
+    if (!isWebGLAvailable()) {
+      onFail?.();
+      return;
+    }
     containerEl.style.position = "relative";
 
     const width = containerEl.clientWidth || 550;
@@ -95,9 +103,27 @@ export default function GlobalGlobe() {
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      // Software-rendered WebGL (SwiftShader / llvmpipe / "Basic Render" -
+      // what browsers use with no usable GPU) runs this scene at a few fps and
+      // freezes the page, so use the 2D-canvas globe there instead.
+      const gl = renderer.getContext();
+      const dbgInfo = gl.getExtension("WEBGL_debug_renderer_info");
+      const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : "";
+      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName)) {
+        renderer.dispose();
+        onFail?.();
+        return;
+      }
       containerEl.appendChild(renderer.domElement);
+      // If the GPU process resets (Chrome does this under memory pressure or
+      // driver faults) the context is lost for good: hand over to the 2D globe.
+      renderer.domElement.addEventListener("webglcontextlost", (ev) => {
+        ev.preventDefault();
+        onFail?.();
+      });
     } catch (e) {
       console.warn("WebGL initialization failed:", e);
+      onFail?.();
       return;
     }
 
@@ -435,9 +461,19 @@ export default function GlobalGlobe() {
     let animId: number;
     const worldPosScratch = new THREE.Vector3();
 
+    // If the first frames are far too slow (weak GPU, heavy load) the 2D globe
+    // gives a smoother experience, so hand over.
+    let framesSeen = 0;
+    let slowSum = 0;
+
     function animate() {
       animId = requestAnimationFrame(animate);
       const delta = clock.getDelta();
+      framesSeen++;
+      if (framesSeen <= 40) {
+        slowSum += delta;
+        if (framesSeen === 40 && slowSum / 40 > 0.09) onFail?.();
+      }
 
       controls.update();
 
@@ -594,9 +630,33 @@ export default function GlobalGlobe() {
       renderer.render(scene, camera);
     }
 
-    animate();
+    // Compile shaders WITHOUT blocking the page. Windows browsers (ANGLE ->
+    // Direct3D) compile GLSL slowly; with the plain render() path the main
+    // thread waits and the whole page froze for many seconds (phones' drivers
+    // compile fast, so they never noticed). If compile never finishes, use the
+    // 2D globe instead of leaving an empty hero.
+    let cancelled = false;
+    let compileSettled = false;
+    let started = false;
+    const start = () => {
+      if (started || cancelled) return;
+      started = true;
+      clock.getDelta();
+      animate();
+    };
+    const settle = () => {
+      compileSettled = true;
+      if (cancelled) renderer.dispose();
+      else start();
+    };
+    renderer.compileAsync(scene, camera).then(settle, settle);
+    const startTimer = window.setTimeout(() => {
+      if (!started) onFail?.();
+    }, 12000);
 
     return () => {
+      cancelled = true;
+      window.clearTimeout(startTimer);
       if (containerEl) {
         containerEl.removeEventListener("pointermove", handlePointerMove);
         if (renderer && containerEl.contains(renderer.domElement)) {
@@ -608,8 +668,11 @@ export default function GlobalGlobe() {
       }
       resizeObserver.disconnect();
       if (animId) cancelAnimationFrame(animId);
-      if (renderer) renderer.dispose();
+      // If shader compile is still in flight it disposes the renderer when it
+      // settles (disposing mid-compile throws 'isReady' errors).
+      if (renderer && compileSettled) renderer.dispose();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

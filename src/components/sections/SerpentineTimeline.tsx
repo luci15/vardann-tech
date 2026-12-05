@@ -6,6 +6,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  type MotionValue,
 } from "framer-motion";
 
 export type TimelineStep = {
@@ -82,7 +83,16 @@ export default function SerpentineTimeline() {
     const truck = truckRef.current;
     if (!path || !truck) return;
 
-    const totalLength = path.getTotalLength();
+    // The serpentine SVG is display:none on phones (a vertical list is shown
+    // instead); some browsers throw from getTotalLength() on a non-rendered
+    // path, so never let that take the page down.
+    let totalLength = 0;
+    try {
+      totalLength = path.getTotalLength();
+    } catch {
+      return;
+    }
+    if (!totalLength) return;
 
     const updateTruckPosition = (progress: number) => {
       const clamped = Math.max(0, Math.min(1, progress));
@@ -123,8 +133,12 @@ export default function SerpentineTimeline() {
           </h2>
         </div>
 
-        {/* Unified Responsive Serpentine Roadmap & Moving Truck for Mobile & Desktop */}
-        <div className="relative aspect-[1000/1500] w-full">
+        {/* Phones: a clean vertical timeline (the serpentine road's text columns
+            are too narrow below ~768px and the copy collides with the road). */}
+        <MobileTimeline smoothProgress={smoothProgress} />
+
+        {/* Tablet & desktop: serpentine roadmap with the moving truck. */}
+        <div className="relative hidden aspect-[1000/1500] w-full md:block">
           {/* Continuous Serpentine Road & Moving Truck SVG */}
           <svg
             className="pointer-events-none absolute top-0 left-0 h-full w-full overflow-visible"
@@ -313,6 +327,61 @@ export default function SerpentineTimeline() {
   );
 }
 
+function MobileTimeline({ smoothProgress }: { smoothProgress: MotionValue<number> }) {
+  const MARKER = 56; // px, marker circle diameter
+  const LINE_X = MARKER / 2; // px, road centre line
+
+  return (
+    <ol className="relative mx-auto max-w-md md:hidden">
+      {/* Road track (faint) */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 bottom-0 w-[6px] -translate-x-1/2 rounded-full bg-slate-700/15"
+        style={{ left: LINE_X }}
+      />
+      {/* Road fill, drawn as the section scrolls into view */}
+      <motion.div
+        aria-hidden="true"
+        className="absolute top-0 bottom-0 w-[6px] origin-top -translate-x-1/2 rounded-full bg-slate-700"
+        style={{ left: LINE_X, scaleY: smoothProgress }}
+      >
+        <div className="h-full w-full rounded-full [background-image:repeating-linear-gradient(to_bottom,#f8c028_0_7px,transparent_7px_14px)] [background-size:2px_100%] [background-position:center] [background-repeat:no-repeat]" />
+      </motion.div>
+
+      {timelineSteps.map((step, i) => (
+        <motion.li
+          key={step.number}
+          className="relative pb-10 last:pb-0"
+          style={{ paddingLeft: MARKER + 20 }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5, delay: i === 0 ? 0 : 0.05, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {/* Numbered marker, centred on the road */}
+          <span
+            className="absolute left-0 top-0 flex items-center justify-center rounded-full bg-vblue font-mono text-base font-black text-white shadow-[0_8px_20px_rgba(0,87,164,0.3)] ring-4 ring-white"
+            style={{ width: MARKER, height: MARKER }}
+          >
+            {step.number}
+          </span>
+
+          <span className="inline-block rounded-full bg-lightblue px-3 py-1 font-mono text-xs font-black tracking-tight text-vblue">
+            {step.year}
+          </span>
+          <h3 className="mt-2 font-display text-[1.35rem] leading-snug tracking-tight text-navy">
+            {step.title}
+          </h3>
+          <p className="mt-1 text-[0.68rem] font-bold uppercase tracking-widest text-vblue">
+            {step.subtitle}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-body">{step.description}</p>
+        </motion.li>
+      ))}
+    </ol>
+  );
+}
+
 function DesktopStepRow({
   step,
   circleX,
@@ -325,7 +394,7 @@ function DesktopStepRow({
   circleX: number;
   circleY: number;
   isCircleLeft: boolean;
-  smoothProgress: any;
+  smoothProgress: MotionValue<number>;
   threshold: number;
 }) {
   // Frame-by-frame scale and opacity transforms

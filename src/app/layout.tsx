@@ -3,6 +3,7 @@ import { DM_Serif_Display, Lato, Poppins } from "next/font/google";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Preloader from "@/components/layout/Preloader";
+import { PRELOADER_GATE_SCRIPT } from "@/components/layout/preloader-gate";
 import BrochureFloatingButton from "@/components/layout/BrochureFloatingButton";
 import "./globals.css";
 
@@ -51,8 +52,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${dmSerifDisplay.variable} ${lato.variable} ${poppins.variable} h-full antialiased`}
+      // The gate script below sets data-skip-preloader on <html> before paint.
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <script dangerouslySetInnerHTML={{ __html: PRELOADER_GATE_SCRIPT }} />
         <Preloader />
         <Navbar />
         <main className="flex-1">{children}</main>

@@ -48,7 +48,13 @@ function groupByCategory(products: Product[]) {
 // company's own brochure organizes them, rather than one flat grid.
 export default function ProductGrid({ products }: { products: Product[] }) {
   const [active, setActive] = useState<Product | null>(null);
+  // Selected gallery photo, tied to the product it was picked on, so every
+  // newly opened product starts on its main photo without a reset effect.
+  const [pick, setPick] = useState<{ id: string; i: number } | null>(null);
   const groups = groupByCategory(products);
+  const photos = active ? [active.image, ...(active.gallery ?? [])] : [];
+  const shown = active && pick?.id === active.id ? pick.i : 0;
+  const setShown = (i: number) => active && setPick({ id: active.id, i });
 
   // Deep link support: /products#<product-id> scrolls to the card (via the
   // anchor id below) and opens its detail modal, so cards on the homepage
@@ -148,14 +154,35 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                 <X className="h-4 w-4" />
               </button>
 
-              <div className="relative aspect-square w-full bg-offwhite sm:aspect-auto min-h-[220px]">
-                <Image
-                  src={active.image}
-                  alt={active.name}
-                  fill
-                  sizes="(max-width: 640px) 100vw, 50vw"
-                  className="object-contain p-6 sm:p-8"
-                />
+              {/* White panel: product photos are shot/cleaned on pure white. */}
+              <div className="flex flex-col bg-white">
+                <div className="relative aspect-square w-full sm:aspect-auto sm:flex-1 min-h-[220px]">
+                  <Image
+                    src={photos[shown] ?? active.image}
+                    alt={active.name}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 50vw"
+                    className="object-contain p-6 sm:p-8"
+                  />
+                </div>
+                {photos.length > 1 && (
+                  <div className="flex flex-wrap justify-center gap-2 px-4 pb-4">
+                    {photos.map((src, i) => (
+                      <button
+                        key={src}
+                        type="button"
+                        onClick={() => setShown(i)}
+                        aria-label={`Show photo ${i + 1} of ${photos.length}`}
+                        aria-pressed={i === shown}
+                        className={`relative h-12 w-12 cursor-pointer overflow-hidden rounded-lg border bg-white transition-colors ${
+                          i === shown ? "border-vblue ring-1 ring-vblue" : "border-vblue/15 hover:border-vblue/50"
+                        }`}
+                      >
+                        <Image src={src} alt="" fill sizes="48px" className="object-contain p-1" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col justify-center p-6 sm:p-8">
@@ -185,15 +212,17 @@ export default function ProductGrid({ products }: { products: Product[] }) {
                     <Mail className="h-4 w-4" />
                     Enquire About This Product
                   </a>
-                  <a
-                    href={company.brochureHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-fit items-center gap-2 rounded-full border border-vblue bg-white px-5 py-2.5 text-eyebrow text-[0.65rem] text-vblue transition-colors hover:bg-lightblue"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActive(null);
+                      window.dispatchEvent(new CustomEvent("open-brochure-modal"));
+                    }}
+                    className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-vblue bg-white px-5 py-2.5 text-eyebrow text-[0.65rem] text-vblue transition-colors hover:bg-lightblue"
                   >
                     <Download className="h-4 w-4" />
                     Download Brochure
-                  </a>
+                  </button>
                 </div>
               </div>
             </motion.div>
