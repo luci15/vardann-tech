@@ -8,9 +8,9 @@ import CinematicCta from "@/components/services/CinematicCTA";
 const meta = serviceMeta.find((s) => s.id === "training-certification")!;
 
 export const metadata: Metadata = {
-  title: "Training & Certification | Vardann Tech and Engg LLP",
+  title: "NDT Training | Vardann Tech and Engg LLP",
   description:
-    "Professional NDT Level I, II and III training aligned with applicable ASNT recommended practices, combining theoretical instruction with hands-on practical sessions across PAUT, TOFD, ECT, RFT, IRIS, UT, MPT and LPT methods.",
+    "NDT training that combines theory with practical sessions to support examination and qualification preparation. Certification requirements depend on the applicable employer written practice or certification scheme.",
 };
 
 export default function TrainingCertificationPage() {
@@ -45,10 +45,10 @@ export default function TrainingCertificationPage() {
       <ServiceNav currentId={meta.id} />
 
       <CinematicCta
-        eyebrow="Training & Certification"
+        eyebrow="NDT Training"
         headline="Build the expertise your team needs."
-        supporting="Talk to our engineering team about your inspection, testing or manufacturing requirements."
-        visualLabel="ASNT-aligned NDT training session"
+        supporting="Talk to our team about NDT courses, practical sessions and training requirements."
+        visualLabel="NDT training session"
         icon={meta.icon}
         image={meta.ctaImage}
       />

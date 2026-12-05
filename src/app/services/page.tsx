@@ -8,7 +8,7 @@ import TextReveal from "@/components/services/TextReveal";
 export const metadata: Metadata = {
   title: "Services | Vardann Tech and Engg LLP",
   description:
-    "Advanced NDT, conventional NDT, specialized and third-party inspection, metallography and material analysis, NDT training and certification, and precision manufacturing — engineering inspection and fabrication services from Vardann Tech and Engg LLP.",
+    "Advanced NDT, conventional NDT, specialized and third-party inspection, metallography and material analysis, NDT training, and precision manufacturing — engineering inspection and fabrication services from Vardann Tech and Engg LLP.",
 };
 
 export default function ServicesPage() {

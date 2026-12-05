@@ -23,9 +23,9 @@ export default function WhyVardannSplit() {
               Why Vardann Tech
             </span>
             <h2 className="mt-5 font-display text-[2.15rem] leading-[1.05] tracking-tight text-navy sm:text-[2.9rem]">
-              Zero Compromise.
+              No Compromise
               <br />
-              <span className="text-vblue">Towards Safety.</span>
+              <span className="text-vblue">on Safety.</span>
             </h2>
             <p className="mt-5 max-w-sm text-base leading-relaxed text-body">
               Every discipline — inspection, testing, metallurgy and

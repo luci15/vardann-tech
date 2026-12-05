@@ -2,12 +2,12 @@ import Image from "next/image";
 import { manufacturingContent } from "@/lib/content";
 
 const PROCESS_PHOTOS = [
-  "/services/mfg-process-1.jpg",
-  "/services/mfg-process-2.jpg",
-  "/services/mfg-process-3.jpg",
-  "/services/mfg-process-4.jpg",
-  "/services/mfg-process-5.jpg",
-  "/services/mfg-process-6.jpg",
+  { src: "/services/mfg-process-1.jpg", alt: "CNC milling of a machined component" },
+  { src: "/services/mfg-process-2.jpg", alt: "EDM die-sinking with a copper electrode" },
+  { src: "/services/mfg-process-3.jpg", alt: "Wire cut EDM machining" },
+  { src: "/services/mfg-process-4.jpg", alt: "Arc welding during fabrication" },
+  { src: "/services/mfg-process-5.jpg", alt: "Conventional lathe turning" },
+  { src: "/services/mfg-process-6.jpg", alt: "VMC drilling of a steel component" },
 ];
 
 function TagRow({ title, items }: { title: string; items: string[] }) {
@@ -38,20 +38,15 @@ export default function ManufacturingCapabilities() {
         <h2 className="font-display text-3xl text-navy sm:text-[2.15rem]">
           Precision Manufacturing & Fabrication
         </h2>
-        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-body">
-          Comprehensive precision manufacturing and fabrication services for
-          industrial, engineering, and NDT applications.
-        </p>
-
         <div className="mt-8 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
-          {PROCESS_PHOTOS.map((src, i) => (
+          {PROCESS_PHOTOS.map(({ src, alt }) => (
             <div
               key={src}
               className="relative aspect-square overflow-hidden rounded-lg border border-vblue/10"
             >
               <Image
                 src={src}
-                alt={`Manufacturing process ${i + 1}`}
+                alt={alt}
                 fill
                 sizes="200px"
                 className="object-cover"

@@ -46,7 +46,7 @@ export default function AdvancedNdtPage() {
         eyebrow="Advanced NDT"
         headline="Let's engineer what comes next."
         supporting="Talk to our engineering team about your inspection, testing or manufacturing requirements."
-        visualLabel="Refinery pipeline inspection"
+        visualLabel="Technicians inspecting tubes in an industrial workshop."
         icon={meta.icon}
         image={meta.ctaImage}
       />

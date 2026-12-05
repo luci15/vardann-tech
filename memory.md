@@ -556,3 +556,17 @@ Replacement". Done, with these outcomes worth remembering:
 - Never dispose a three.js renderer while compileAsync is pending (StrictMode/unmount throws 'isReady'). Placeholder orb spins via .orb-strip CSS. This PC is often out of RAM: serve prod build locally, not `next dev`.
 - USER RULE: do NOT change the About-page globe (GlobalGlobe.tsx / AboutHero.tsx) visuals or behaviour without being explicitly asked. They are restored byte-for-byte from e72ccd8; the user wants the original with all country pins. Any perf idea must be offered first.
 - Globe architecture (2026-11-30): AboutHero probes WebGL in a worker (src/lib/probe-webgl.ts) -> 3D GlobalGlobe (visuals untouched) or GlobeFallback2D (CPU canvas, same look). GlobalGlobe.onFail hands over on software GL/context loss/slow frames/compile >12s. Keep 2D canvases `willReadFrequently`. The user's PC: Chrome GPU crashed 3x, RAM exhausted - needs a reboot; re-run full e2e after reboot.
+
+- **Logo files (2026-12-05)**: `public/logo-color.png` (navbar, light bg)
+  and `public/logo-footer.png` (navy bg: footer + preloader; V mark and
+  lettering recoloured white, gold lion untouched), both 1057x254 cropped
+  from the client's approved 1563px logo. Renamed from logo-light/logo.png
+  to bust the Next image cache. Favicon is now `src/app/icon.png` (the V
+  + lion mark); the default Next `favicon.ico` was removed.
+- **Brochure subtitle** ("VARDANN TECH AND ENGG LLP Capabilities Overview")
+  lives inside the PDF, not the code; it needs a re-exported PDF.
+- **Photos still pending from the client**: third-party/vendor inspection
+  (Specialized hero), and real photos to replace the stand-ins built from
+  existing assets: ECT tube probes (cropped from
+  product-calibration-tubes-probes.jpg), calibration blocks composite
+  (`services/calibration-blocks.jpg`), PWHT group (`services/group-pwht.jpg`).

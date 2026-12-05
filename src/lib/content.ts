@@ -17,12 +17,12 @@ export const company = {
   social: "@vardanntech",
   quote: "Quality means doing it right when no one is looking.",
   about:
-    "VARDANN TECH AND ENGG LLP is an independently owned, globally recognized manufacturer and engineering solutions provider specializing in Non-Destructive Testing (NDT), Inspection Services, Metallography, Precision Manufacturing, and Engineering Solutions.",
+    "VARDANN TECH AND ENGG LLP is an independently owned company specializing in non-destructive testing (NDT), industrial inspection, metallography, precision manufacturing and engineered NDT products.",
   /** Homepage intro — the approved profile-aligned copy, which already
    *  carries its own "Established in 2019 … trusted by clients across …"
    *  sentence, so the hero must not append its own region line. */
   homeIntro:
-    "VARDANN TECH AND ENGG LLP is an independently owned, globally recognized manufacturer and engineering solutions provider specializing in Non-Destructive Testing (NDT), Inspection Services, Metallography, Precision Manufacturing, and Engineering Solutions. Established in 2019, our products and services are trusted by clients across India, the Middle East, Africa, and the Asia-Pacific region.",
+    "Established in 2019, VARDANN TECH AND ENGG LLP provides NDT inspection, metallography, precision manufacturing and engineered NDT products. We support clients across India, the Middle East, Africa and the Asia-Pacific region.",
   history:
     "Established in 2019, we are committed to delivering engineering excellence through innovative manufacturing, precision inspection, and ethical engineering practices. Our products and services are trusted by clients across India, the Middle East, Africa, and the Asia-Pacific region.",
   /** About-page rebranding statement, approved wording. */
@@ -222,10 +222,10 @@ export const capabilities: Capability[] = [
   {
     id: "training-certification",
     number: "05",
-    title: "Training & Certification",
+    title: "NDT Training",
     subtitle: "NDT Level I, II & III Training",
     description:
-      "Professional NDT training aligned with applicable ASNT recommended practices, combining theory with hands-on practicals.",
+      "NDT training combining theory and practical sessions to support examination and qualification preparation. Certification requirements depend on the applicable employer written practice or certification scheme.",
     icon: "training",
   },
   {
@@ -356,12 +356,12 @@ export const bestsellerProducts: Product[] = [
     // pictures the tube-probe range.
     id: "ect-rfet-nft-probes",
     category: "Tube Inspection",
-    name: "ECT / RFET / NFT Probes",
+    name: "ECT / RFT / NFT Probes",
     description:
-      "Straight and flexible ECT, RFT and NFT tube probes supplied with TUD cables, compatible with the leading NDT instruments for field and laboratory tube inspection.",
-    spec: "Straight and flexible bodies · TUD cables",
+      "Straight and flexible ECT, RFT and NFT tube probes for field and laboratory inspection. Compatibility is confirmed against the instrument model, connector type and technical requirements.",
+    spec: "Straight and flexible probe bodies",
     icon: "probe",
-    image: "/products/ect-rfet-nft-probes.webp",
+    image: "/products/ect-rft-nft-tube-probes.png",
   },
   {
     id: "customised-ut-probes",
@@ -488,7 +488,7 @@ export const bestsellerProducts: Product[] = [
     category: "Metallography",
     name: "In-Situ Metallography Camera Unit",
     description:
-      "Portable metallurgical microscope and camera head for capturing microstructure directly on the component, without cutting a sample.",
+      "Portable metallurgical microscope and camera head for capturing microstructure directly on the component without cutting a sample. Localized surface preparation is required as appropriate.",
     spec: "On-site microstructure imaging",
     icon: "metallography",
     image: "/products/insitu-metallography-camera.webp",
@@ -508,7 +508,7 @@ export const bestsellerProducts: Product[] = [
     category: "Post Weld Heat Treatment",
     name: "PWHT Control Panel",
     description:
-      "Multi-zone heat treatment control panels with programmable ramp, soak and cool cycles and chart recording.",
+      "Heat-treatment control panels for PWHT applications, with control and recording features specified for the selected model.",
     spec: "Multi-zone · programmable cycle control",
     icon: "welding",
     image: "/products/pwht-control-panel.webp",
@@ -603,7 +603,7 @@ export const bestsellerProducts: Product[] = [
     category: "Calibration Standards",
     name: "V2 Test Block",
     description:
-      "Compact 12.5mm V2 block in 1018 steel with a graduated 35°–85° angle scale, used to set probe index point, beam angle and range where access is tight.",
+      "Compact 12.5 mm V2 block in 1018 steel with a graduated 35°–85° angle scale, used to set probe index point, beam angle and range where access is tight.",
     spec: "BS 2704 · ISO 7963 — CS / MS / SS / AL",
     icon: "testBlock",
     image: "/products/v2-block-photo-v3.jpg",
@@ -618,7 +618,7 @@ export const bestsellerProducts: Product[] = [
     category: "Calibration Standards",
     name: "IIW Type 2 Calibration Block",
     description:
-      "The compact IIW Type 2 reference block, with 25mm and 50mm radii and an engraved angle scale, for probe index, refracted-angle and range calibration on thinner sections.",
+      "The compact IIW Type 2 reference block, with 25 mm / 50 mm radii and an engraved angle scale, for probe index, refracted-angle and range calibration on thinner sections.",
     spec: "ISO 7963 · BS 2704 (A4) — CS / MS / SS / AL",
     icon: "testBlock",
     image: "/products/iiw-type2-block.webp",
@@ -629,7 +629,7 @@ export const bestsellerProducts: Product[] = [
     name: "Stainless-Clad Step Wedge Block",
     description:
       "5-step calibration block with a stainless steel cladding layer over a 1018 carbon steel base, used for thickness and sensitivity calibration on clad or overlay welds.",
-    spec: "1018 Carbon Steel base with 1mm stainless steel cladding",
+    spec: "1018 Carbon Steel base with 1 mm stainless steel cladding",
     icon: "testBlock",
     image: "/products/clad-step-block.webp",
   },
@@ -698,7 +698,7 @@ export const bestsellerProducts: Product[] = [
     category: "Probe Accessories",
     name: "TR Probe",
     description:
-      "Twin-crystal transmit-receive probe for near-surface flaw detection and thickness gauging.",
+      "Twin-crystal transmit-receive ultrasonic probe for thickness measurement and near-surface inspection.",
     spec: "Twin-crystal transmit-receive ultrasonic probes for thickness measurement and near-surface inspection.",
     icon: "wedge",
     image: "/products/tr-probe-photo-v3.jpg",
@@ -719,7 +719,7 @@ export const bestsellerProducts: Product[] = [
     category: "Accessories",
     name: "Ultrasonic Transducer Cable",
     description:
-      "Shielded, low-noise transducer cable with locking connectors for stable, drift-free readings in the field.",
+      "Shielded, low-noise transducer cable with locking connectors for reliable signal transmission.",
     spec: "Compatibility confirmed against the instrument model, connector type and technical requirements.",
     icon: "transducer",
     image: "/products/transducer-cable.webp",
@@ -751,7 +751,7 @@ export const bestsellerProducts: Product[] = [
     name: "Miniature TR Probe",
     description:
       "Compact twin-crystal transmit-receive probe in a machined stainless housing, for near-surface flaw detection in restricted-access areas.",
-    spec: "Twin-crystal, 5x5mm element configuration",
+    spec: "Twin-crystal, 5 × 5 mm element configuration",
     icon: "wedge",
     image: "/products/mini-tr-probe-v3.jpg",
   },
@@ -899,7 +899,7 @@ export const serviceMeta: ServiceMeta[] = [
     intro:
       "Independent QA/QC supervision, welding inspection and vendor surveillance, supported by on-site material verification and post weld heat treatment.",
     cardDescriptor: "QA/QC supervision, vendor surveillance & material verification",
-    heroVisualLabel: "Third-party weld inspection on site",
+    heroVisualLabel: "Technicians carrying out tube inspection in an industrial workshop.",
     heroImage: "/services/conventional-ndt-cta.jpg",
     galleryImage: "/services/group-conventional-methods.jpg",
     ctaImage: "/services/hub-cta.jpg",
@@ -920,10 +920,10 @@ export const serviceMeta: ServiceMeta[] = [
     intro:
       "Portable XRF and optical emission analysis assess material chemistry on site. In-situ metallography examines the microstructure after localized surface preparation, normally without removing a bulk sample.",
     cardDescriptor: "Chemical analysis, material verification & metallurgical evaluation",
-    heroVisualLabel: "Laboratory examination of a metallurgical specimen",
-    heroImage: "/services/destructive-testing-hero.jpg",
+    heroVisualLabel: "Metallurgical microscope examination of a prepared specimen.",
+    heroImage: "/services/destructive-testing-cta.jpg",
     galleryImage: "/services/group-chemical-metallurgical.jpg",
-    ctaImage: "/services/destructive-testing-cta.jpg",
+    ctaImage: "/services/group-chemical-metallurgical.jpg",
     icon: "metallography",
     accent: "gold",
   },
@@ -931,14 +931,14 @@ export const serviceMeta: ServiceMeta[] = [
     id: "training-certification",
     number: "05",
     slug: "training-certification",
-    title: "Training & Certification",
+    title: "NDT Training",
     eyebrow: "NDT LEVEL I · II · III TRAINING",
     headline: "Build the expertise.",
     subtitle: "NDT Level I, II & III Training",
     intro:
-      "Professional NDT Level I, II and III training aligned with applicable ASNT recommended practices, combining theoretical instruction with hands-on practical sessions across PAUT, TOFD, ECT, RFT, IRIS, UT, MPT and LPT methods.",
-    cardDescriptor: "ASNT-aligned NDT Level I, II & III training",
-    heroVisualLabel: "ASNT-aligned NDT training session",
+      "We provide NDT training that combines theory with practical sessions to support examination and qualification preparation. Certification requirements depend on the applicable employer written practice or certification scheme.",
+    cardDescriptor: "NDT theory and practical training for examination and qualification preparation",
+    heroVisualLabel: "NDT training session",
     heroImage: "/services/group-training.jpg",
     galleryImage: "/services/hub-gallery-training.jpg",
     ctaImage: "/services/group-training.jpg",
@@ -954,7 +954,7 @@ export const serviceMeta: ServiceMeta[] = [
     headline: "Precision engineered to specification.",
     subtitle: "Precision Manufacturing & Fabrication",
     intro:
-      "Comprehensive precision manufacturing and fabrication services for industrial, engineering, and NDT applications — from prototype to batch production.",
+      "VARDANN TECH AND ENGG LLP provides precision machining, fabrication and assembly services based on customer drawings, samples and technical specifications. Our capabilities include CNC turning, milling, EDM, welding and custom manufacturing for industrial and NDT applications.",
     cardDescriptor: "Precision fabrication for NDT & industrial applications",
     heroVisualLabel: "Illustration of precision machining of a metal component.",
     heroImage: "/services/manufacturing-hero.jpg",
@@ -968,14 +968,13 @@ export const serviceMeta: ServiceMeta[] = [
 export const advancedNdtGroups: ServiceMethodGroup[] = [
   {
     title: "Tube & Tubular Inspection",
-    intro:
-      "We select ECT, RFT, NFT or IRIS according to tube material, geometry and inspection objectives for heat exchangers, boilers and condensers.",
+    // Intro shown once, at the top of the page (serviceMeta.intro).
     image: "/services/group-tube-inspection.jpg",
     methods: [
       {
         code: "ECT",
         name: "Eddy Current Testing",
-        scope: "Non-ferrous tubing",
+        scope: "Electrically conductive, non-ferromagnetic tubing",
         points: ["Wall thinning", "Pitting", "Cracking"],
         advantages: ["Absolute channels", "Differential channels"],
         icon: "eddyCurrent",
@@ -983,7 +982,7 @@ export const advancedNdtGroups: ServiceMethodGroup[] = [
       {
         code: "RFT",
         name: "Remote Field Testing",
-        scope: "Ferrous tubing",
+        scope: "Ferromagnetic tubing",
         // Approved description. The earlier "up to 12mm" figure is gone: the
         // client could not verify it for a specific equipment and probe range.
         points: [
@@ -994,10 +993,9 @@ export const advancedNdtGroups: ServiceMethodGroup[] = [
       {
         code: "IRIS",
         name: "Internal Rotary Inspection System",
-        scope: "All tube materials",
+        scope: "Ferrous and non-ferrous tube inspection",
         points: [
-          "Precision ultrasonic technique measuring remaining wall thickness",
-          "Identifies corrosion or erosion",
+          "IRIS provides ultrasonic inspection of ferrous and non-ferrous tubes. Suitability depends on tube dimensions, cleanliness, access and water coupling.",
         ],
         advantages: ["Detailed B-scan and C-scan imaging"],
         icon: "ultrasonic",
@@ -1006,7 +1004,9 @@ export const advancedNdtGroups: ServiceMethodGroup[] = [
         code: "NFT",
         name: "Near Field Testing",
         scope: "Fin-fan / air cooler tubes",
-        points: ["Internal corrosion", "Pitting near tube inlet"],
+        points: [
+          "Detects internal corrosion, erosion and pitting in suitable carbon-steel tubes, including fin-fan heat exchanger tubes. Inspection coverage depends on probe access, tube geometry and the approved procedure.",
+        ],
         advantages: ["Used during plant shutdowns"],
         icon: "probe",
       },
@@ -1039,13 +1039,15 @@ export const advancedNdtGroups: ServiceMethodGroup[] = [
   },
   {
     title: "Pipeline Inspection",
-    image: "/services/group-pipeline.jpg",
+    image: "/services/advanced-ndt-gallery.jpg",
     methods: [
       {
         code: "LRUT",
         name: "Long Range Ultrasonic Testing",
         scope: "Pipelines, above and below ground",
-        points: ["Guided waves screen long pipe sections without direct access"],
+        points: [
+          "Screens long pipe sections from an accessible test location. Relevant indications require follow-up using an appropriate local inspection method.",
+        ],
         icon: "pipeline",
       },
       {
@@ -1053,7 +1055,7 @@ export const advancedNdtGroups: ServiceMethodGroup[] = [
         name: "Pulsed Eddy Current Testing",
         scope: "Corrosion under insulation (CUI)",
         points: [
-          "Measures wall thickness through insulation, coatings or marine growth",
+          "Screens wall loss in suitable ferromagnetic components through compatible insulation or coatings. Results represent thickness over the probe footprint; local follow-up may be needed.",
         ],
         advantages: ["Suited to corrosion-under-insulation inspection"],
         icon: "eddyCurrent",
@@ -1103,10 +1105,10 @@ export const conventionalNdtGroups: ServiceMethodGroup[] = [
         name: "High-Temperature Thickness Gauging",
         scope: "In-service equipment at elevated temperature",
         points: [
-          "Thickness measurement without shutting the asset down",
+          "May allow thickness measurement during operation, subject to safe access, temperature limits and the approved procedure.",
           "High-temperature probes and couplants",
         ],
-        advantages: ["No production interruption", "Live-plant monitoring"],
+        advantages: ["In-service thickness measurement", "Live-plant monitoring"],
         icon: "ultrasonic",
       },
       {
@@ -1129,7 +1131,7 @@ export const conventionalNdtGroups: ServiceMethodGroup[] = [
         code: "LPT",
         name: "Liquid Penetrant Testing",
         scope: "Non-porous materials",
-        points: ["Detects surface discontinuities"],
+        points: ["Detects surface-breaking discontinuities in suitable non-porous materials."],
         advantages: ["Quick", "Cost-effective"],
         icon: "penetrant",
       },
@@ -1138,8 +1140,7 @@ export const conventionalNdtGroups: ServiceMethodGroup[] = [
         name: "Hardness Testing",
         scope: "Metal surfaces",
         points: [
-          "Measures hardness and supports assessment of heat-treatment condition.",
-          "Heat-treatment effectiveness",
+          "Helps assess material hardness and verify heat-treatment condition.",
         ],
         icon: "hardness",
       },
@@ -1150,6 +1151,14 @@ export const conventionalNdtGroups: ServiceMethodGroup[] = [
         points: ["Quality control for corrosion protection"],
         icon: "testBlock",
       },
+    ],
+  },
+  {
+    // PWHT is a heat-treatment process, not an NDT method, so it sits in
+    // its own group rather than among the inspection methods.
+    title: "Supporting Heat-Treatment Service",
+    image: "/services/group-pwht.jpg",
+    methods: [
       {
         code: "PWHT",
         name: "Post Weld Heat Treatment",
@@ -1178,7 +1187,7 @@ export const metallographyGroups: ServiceMethodGroup[] = [
         name: "Positive Material Identification",
         scope: "Welds, castings, components",
         points: ["Portable XRF analyzers identify alloy composition"],
-        advantages: ["Supports NACE material compliance"],
+        advantages: ["Supports alloy-grade verification"],
         icon: "spectroscopy",
       },
       {
@@ -1292,19 +1301,18 @@ export const specializedInspectionGroups: ServiceMethodGroup[] = [
 // already treated them as two distinct sub-sections.
 export const trainingGroups: ServiceMethodGroup[] = [
   {
-    title: "Training & Certification",
-    intro:
-      "NDT Level I, II and III aligned with applicable ASNT recommended practices — theory paired with hands-on practicals across every method we operate in the field.",
+    title: "NDT Training",
+    // Intro shown once, at the top of the page (serviceMeta.intro).
     image: "/services/group-training.jpg",
     methods: [
       {
         code: "L1–L3",
-        name: "ASNT-Aligned NDT Training",
+        name: "NDT Training",
         scope: "PAUT · TOFD · ECT · RFT · IRIS · UT · MPT · LPT",
         points: ["Theory + hands-on practicals for each method"],
         advantages: [
           "Practical learning",
-          "Certification readiness",
+          "Examination preparation",
           "Flexible schedules",
           "Industry-relevant training",
         ],
@@ -1387,7 +1395,7 @@ export const manufacturingContent = {
         "Calibration and dimensional traceability available where applicable",
       ],
       icon: "testBlock",
-      image: "/services/product-calibration-blocks.jpg",
+      image: "/services/calibration-blocks.jpg",
     },
   ] as ManufacturingProduct[],
 };

@@ -129,7 +129,7 @@ export default function SerpentineTimeline() {
         <div className="mx-auto max-w-2xl text-center mb-10">
           <p className="text-eyebrow text-[0.72rem] text-vblue">Company Roadmap</p>
           <h2 className="mt-2 font-display text-3xl leading-[1.08] tracking-tight text-navy sm:text-[2.9rem]">
-            Project Steps & <span className="text-vblue italic">Milestones.</span>
+            Company Journey and <span className="text-vblue italic">Milestones.</span>
           </h2>
         </div>
 
