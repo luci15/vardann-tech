@@ -167,3 +167,10 @@
 - `AboutHero.tsx`: probing -> 3d | 2d, `onFail` swaps to 2D.
 - Verified: headless/software (SwiftShader): 2D globe in ~2s, 12-13 tags, rotates, drags, HQ tooltip, no errors. Installed Chrome with `--disable-gpu` (models user's Chrome): load 1.4s, 2D globe at 2.3s, 12 tags, rotating, no errors. Forced 3D path under SwiftShader with faked GPU name: canvas at 13s, no errors, slow-frame guard handed over to 2D. 7/8 globe e2e tests passed; the 8th (desktop, wedged-GPU) failed at 0ms because the PC had ~29MB free RAM (browser could not launch); same test passed on the mobile project.
 - NOT verified: the real hardware 3D path on this PC (its GPU Chrome hangs right now). Full suite not re-run after this change (PC out of memory) - re-run `npm run build && npm run test:e2e` after a reboot.
+
+## 2026-12-05 - Patched Hostinger scanner findings (cross-spawn, flatted, minimatch)
+- Findings: cross-spawn 7.0.6 (1 critical + 2 high, Windows command/argument injection), flatted 3.4.4 (2 high + 1 unknown, parse() DoS), minimatch 11.0.9 (low).
+- All three are dev-only transitive packages (eslint / typescript-eslint); none ship to the live site.
+- Fix: `npm update cross-spawn flatted minimatch` -> cross-spawn 7.1.2, flatted 3.6.1, minimatch 11.0.10 (lockfile only, 9 lines; package.json untouched). `npm audit`: 0 vulnerabilities.
+- Verified: tsc clean, lint clean (outside the known unused files), `npm run build` passes, api + security e2e 22 passed.
+- Deployed by pushing to origin/main (Hostinger builds from GitHub).
